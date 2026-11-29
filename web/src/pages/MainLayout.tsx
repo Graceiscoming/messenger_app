@@ -33,7 +33,7 @@ export default function MainLayout() {
 
 function RailButton({ active, label, badge, onClick, children }: { active?: boolean; label: string; badge?: number; onClick: () => void; children: ReactNode }) {
   return (
-    <button className={`rail-btn${active ? ' active' : ''}`} onClick={onClick} aria-label={label} title={label} aria-current={active ? 'page' : undefined}>
+    <button className={`rail-btn${active ? ' active' : ''}`} onClick={onClick} aria-label={label} aria-current={active ? 'page' : undefined}>
       {children}
       {!!badge && badge > 0 && <span className="badge floating">{badge > 99 ? '99+' : badge}</span>}
       <span className="rail-label">{label}</span>
@@ -67,10 +67,11 @@ function Shell({ meId }: { meId: string }) {
         <RailButton active={tab === 'friends'} label={t('tab.friends')} onClick={() => setTab('friends')}><UsersIcon /></RailButton>
         <RailButton active={tab === 'requests'} label={t('tab.requests')} badge={incoming} onClick={() => setTab('requests')}><UserPlusIcon /></RailButton>
         <span className="rail-spacer" />
-        <ThemeToggle className="rail-theme" />
+        <ThemeToggle className="rail-theme" labelled />
         <RailButton active={showSettings} label={t('tab.settings')} onClick={() => setShowSettings(true)}><SettingsIcon /></RailButton>
-        <button className="rail-profile" onClick={() => setShowProfile(true)} aria-label={t('profile.title')} title={user?.displayName}>
+        <button className="rail-profile" onClick={() => setShowProfile(true)} aria-label={t('profile.title')}>
           <Avatar url={user?.avatarUrl} name={user?.displayName ?? '?'} size={36} />
+          <span className="rail-label" aria-hidden="true">{user?.displayName}</span>
         </button>
       </nav>
 
@@ -79,7 +80,9 @@ function Shell({ meId }: { meId: string }) {
           <h1>{t(TAB_TITLE[tab])}</h1>
           <div className="panel-head-actions">
             {tab === 'chats' && (
-              <button className="icon-btn filled" onClick={() => setShowGroup(true)} aria-label={t('chats.newGroup')} title={t('chats.newGroup')}><PlusIcon /></button>
+              <button className="new-group-btn" onClick={() => setShowGroup(true)} aria-label={t('chats.newGroup')}>
+                <PlusIcon /><span className="new-group-label" aria-hidden="true">{t('chats.createGroup')}</span>
+              </button>
             )}
             <ThemeToggle className="head-theme" />
           </div>

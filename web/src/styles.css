@@ -597,3 +597,55 @@ button.sender-name:hover { color: var(--accent-text); text-decoration: underline
 .uprofile-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2); margin-top: var(--sp-3); }
 .uprofile-groups { align-self: stretch; text-align: left; margin-top: var(--sp-3); border-top: 1px solid var(--border); }
 @media (prefers-reduced-motion: reduce) { .avatar-btn { transition: none; } .avatar-btn:hover { transform: none; } }
+
+/* ---------- New-group button: "+" that grows into a labelled pill on hover/focus ---------- */
+.new-group-btn {
+  display: inline-flex; align-items: center; flex-shrink: 0; height: 2.25rem; min-width: 2.25rem;
+  padding: 0 calc((2.25rem - 1.2rem) / 2); border: 0; border-radius: 999px; cursor: pointer;
+  background: var(--grad); color: var(--on-accent); font: inherit; font-size: 1.2rem; overflow: hidden;
+  transition: filter var(--dur) var(--ease), box-shadow var(--dur) var(--ease), padding var(--dur) var(--ease);
+}
+.new-group-btn svg { flex-shrink: 0; transition: transform 0.3s var(--ease); }
+.new-group-label {
+  max-width: 0; opacity: 0; white-space: nowrap; font-size: 0.85rem; font-weight: 600;
+  transition: max-width 0.3s var(--ease), opacity 0.2s var(--ease), margin 0.3s var(--ease);
+}
+.new-group-btn:hover, .new-group-btn:focus-visible { filter: brightness(1.08); box-shadow: var(--shadow-2); padding-right: 0.9rem; }
+.new-group-btn:hover svg, .new-group-btn:focus-visible svg { transform: rotate(90deg); }
+.new-group-btn:hover .new-group-label, .new-group-btn:focus-visible .new-group-label { max-width: 8rem; opacity: 1; margin-left: 0.35rem; }
+.new-group-btn:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+@media (hover: none) { .new-group-label { display: none; } }
+@media (prefers-reduced-motion: reduce) { .new-group-btn, .new-group-btn svg, .new-group-label { transition: none; } }
+
+/* ---------- Desktop rail: buttons grow to the right into labelled pills on hover/focus ---------- */
+@media (min-width: 761px) {
+  .rail-btn, .rail .rail-theme, .rail-profile {
+    align-self: flex-start; display: flex; align-items: center; justify-content: flex-start;
+    width: auto; overflow: hidden; white-space: nowrap; position: relative; z-index: 1;
+    transition: background var(--dur) var(--ease), color var(--dur) var(--ease), box-shadow var(--dur) var(--ease), padding 0.3s var(--ease);
+  }
+  .rail-btn { min-width: 3rem; height: 3rem; padding: 0 calc((3rem - 1em) / 2); margin-left: calc((var(--rail-w) - 3rem) / 2); overflow: visible; }
+  .rail .rail-theme { min-width: 2.25rem; height: 2.25rem; padding: 0 calc((2.25rem - 1em) / 2); margin-left: calc((var(--rail-w) - 2.25rem) / 2); border-radius: 999px; }
+  .rail-profile { height: 40px; padding: 2px; margin-left: calc((var(--rail-w) - 40px) / 2); border-radius: 999px; color: var(--text); }
+  .rail-btn .badge.floating { right: auto; left: calc(3rem - 1.25rem - 4px); }
+
+  .rail .rail-label {
+    position: static; width: auto; height: auto; clip-path: none; overflow: hidden;
+    max-width: 0; opacity: 0; margin-left: 0; font-size: 0.88rem; font-weight: 600;
+    transition: max-width 0.3s var(--ease), opacity 0.2s var(--ease), margin 0.3s var(--ease);
+  }
+}
+@media (min-width: 761px) and (hover: hover) {
+  .rail :is(.rail-btn, .rail-theme, .rail-profile):is(:hover, :focus-visible) {
+    z-index: 4; padding-right: 1rem; box-shadow: var(--shadow-2);
+    /* solid backdrop: the expanded pill overlaps the list panel */
+    background: linear-gradient(var(--surface-3), var(--surface-3)), var(--surface-1); color: var(--text);
+  }
+  .rail .rail-btn.active:is(:hover, :focus-visible) {
+    background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--surface-1); color: var(--accent-text);
+  }
+  .rail :is(.rail-btn, .rail-theme, .rail-profile):is(:hover, :focus-visible) .rail-label { max-width: 12rem; opacity: 1; margin-left: 0.6rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rail-btn, .rail .rail-theme, .rail-profile, .rail .rail-label { transition: none; }
+}

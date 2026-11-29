@@ -61,6 +61,7 @@ export const en: Dict = {
 
   // chat list
   'chats.search': 'Search chats',
+  'chats.createGroup': 'Create group',
   'chats.newGroup': 'New group',
   'chats.empty': 'No chats yet',
   'chats.emptyHint': 'Add a friend and say hello',

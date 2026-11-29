@@ -60,6 +60,7 @@ export const th = {
 
   // chat list
   'chats.search': 'ค้นหาแชท',
+  'chats.createGroup': 'สร้างกลุ่ม',
   'chats.newGroup': 'สร้างกลุ่มใหม่',
   'chats.empty': 'ยังไม่มีแชท',
   'chats.emptyHint': 'เริ่มจากเพิ่มเพื่อน แล้วทักทายกันได้เลย',
