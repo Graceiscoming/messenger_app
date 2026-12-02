@@ -570,6 +570,86 @@ a.list-item:hover, .list-item.clickable:hover, label.list-item:hover { backgroun
   }
 }
 
+/* ---------- Profile card (other users) ---------- */
+.avatar-btn { padding: 0; border: 0; background: none; border-radius: 50%; cursor: pointer; line-height: 0; flex-shrink: 0; transition: transform 0.15s ease; }
+.avatar-btn:hover { transform: scale(1.06); }
+.avatar-btn:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+button.sender-name { background: none; border: 0; padding: 0; cursor: pointer; font: inherit; font-size: 0.74rem; text-align: left; }
+button.sender-name:hover { color: var(--accent-text); text-decoration: underline; }
+.chat-peer { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--sp-3); padding: 4px 8px 4px 4px; margin-left: -4px; border: 0; border-radius: 12px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.chat-peer:hover:not(:disabled) { background: var(--surface-2); }
+.chat-peer:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 1px; }
+
+.uprofile { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; }
+.uprofile-cover { align-self: stretch; height: 92px; border-radius: 14px; background:
+  radial-gradient(circle at 20% 20%, rgba(255,255,255,0.35), transparent 45%),
+  linear-gradient(135deg, var(--brand-from), var(--brand-to)); }
+.uprofile-avatar { margin-top: -52px; padding: 4px; border-radius: 50%; background: var(--surface-1); box-shadow: var(--shadow-2); line-height: 0; }
+.uprofile-name { margin: var(--sp-2) 0 0; font-size: 1.25rem; }
+.uprofile-handle { margin: 0; color: var(--muted); font-size: 0.9rem; }
+.uprofile-presence { font-size: 0.78rem; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; }
+.uprofile-presence::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+.uprofile-presence.on { color: var(--accent-text); }
+.uprofile-presence.on::before { background: var(--online); box-shadow: 0 0 0 3px rgba(34,197,94,0.2); }
+.uprofile-status { margin: var(--sp-2) 0 0; padding: 8px 14px; max-width: 100%; border-radius: 14px; background: var(--surface-2); font-style: italic; overflow-wrap: anywhere; }
+.uprofile-relation { margin-top: var(--sp-3); padding: 3px 12px; border-radius: 999px; font-size: 0.78rem; border: 1px solid var(--border); color: var(--muted); }
+.uprofile-relation.friend { color: var(--accent-text); border-color: currentColor; }
+.uprofile-relation.blocked { color: var(--danger); border-color: currentColor; }
+.uprofile-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2); margin-top: var(--sp-3); }
+.uprofile-groups { align-self: stretch; text-align: left; margin-top: var(--sp-3); border-top: 1px solid var(--border); }
+@media (prefers-reduced-motion: reduce) { .avatar-btn { transition: none; } .avatar-btn:hover { transform: none; } }
+
+/* ---------- New-group button: "+" that grows into a labelled pill on hover/focus ---------- */
+.new-group-btn {
+  display: inline-flex; align-items: center; flex-shrink: 0; height: 2.25rem; min-width: 2.25rem;
+  padding: 0 calc((2.25rem - 1.2rem) / 2); border: 0; border-radius: 999px; cursor: pointer;
+  background: var(--grad); color: var(--on-accent); font: inherit; font-size: 1.2rem; overflow: hidden;
+  transition: filter var(--dur) var(--ease), box-shadow var(--dur) var(--ease), padding var(--dur) var(--ease);
+}
+.new-group-btn svg { flex-shrink: 0; transition: transform 0.3s var(--ease); }
+.new-group-label {
+  max-width: 0; opacity: 0; white-space: nowrap; font-size: 0.85rem; font-weight: 600;
+  transition: max-width 0.3s var(--ease), opacity 0.2s var(--ease), margin 0.3s var(--ease);
+}
+.new-group-btn:hover, .new-group-btn:focus-visible { filter: brightness(1.08); box-shadow: var(--shadow-2); padding-right: 0.9rem; }
+.new-group-btn:hover svg, .new-group-btn:focus-visible svg { transform: rotate(90deg); }
+.new-group-btn:hover .new-group-label, .new-group-btn:focus-visible .new-group-label { max-width: 8rem; opacity: 1; margin-left: 0.35rem; }
+.new-group-btn:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+@media (hover: none) { .new-group-label { display: none; } }
+@media (prefers-reduced-motion: reduce) { .new-group-btn, .new-group-btn svg, .new-group-label { transition: none; } }
+
+/* ---------- Desktop rail: buttons grow to the right into labelled pills on hover/focus ---------- */
+@media (min-width: 761px) {
+  .rail-btn, .rail .rail-theme, .rail-profile {
+    align-self: flex-start; display: flex; align-items: center; justify-content: flex-start;
+    width: auto; overflow: hidden; white-space: nowrap; position: relative; z-index: 1;
+    transition: background var(--dur) var(--ease), color var(--dur) var(--ease), box-shadow var(--dur) var(--ease), padding 0.3s var(--ease);
+  }
+  .rail-btn { min-width: 3rem; height: 3rem; padding: 0 calc((3rem - 1em) / 2); margin-left: calc((var(--rail-w) - 3rem) / 2); overflow: visible; }
+  .rail .rail-theme { min-width: 2.25rem; height: 2.25rem; padding: 0 calc((2.25rem - 1em) / 2); margin-left: calc((var(--rail-w) - 2.25rem) / 2); border-radius: 999px; }
+  .rail-profile { height: 40px; padding: 2px; margin-left: calc((var(--rail-w) - 40px) / 2); border-radius: 999px; color: var(--text); }
+  .rail-btn .badge.floating { right: auto; left: calc(3rem - 1.25rem - 4px); }
+
+  .rail .rail-label {
+    position: static; width: auto; height: auto; clip-path: none; overflow: hidden;
+    max-width: 0; opacity: 0; margin-left: 0; font-size: 0.88rem; font-weight: 600;
+    transition: max-width 0.3s var(--ease), opacity 0.2s var(--ease), margin 0.3s var(--ease);
+  }
+}
+@media (min-width: 761px) and (hover: hover) {
+  .rail :is(.rail-btn, .rail-theme, .rail-profile):is(:hover, :focus-visible) {
+    z-index: 4; padding-right: 1rem; box-shadow: var(--shadow-2);
+    /* solid backdrop: the expanded pill overlaps the list panel */
+    background: linear-gradient(var(--surface-3), var(--surface-3)), var(--surface-1); color: var(--text);
+  }
+  .rail .rail-btn.active:is(:hover, :focus-visible) {
+    background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--surface-1); color: var(--accent-text);
+  }
+  .rail :is(.rail-btn, .rail-theme, .rail-profile):is(:hover, :focus-visible) .rail-label { max-width: 12rem; opacity: 1; margin-left: 0.6rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rail-btn, .rail .rail-theme, .rail-profile, .rail .rail-label { transition: none; }
+}
 /* ---------- Search bar, pinned banner (under the chat header) ---------- */
 .chat-bars { position: absolute; top: var(--header-h); left: 0; right: 0; z-index: 4; display: flex; flex-direction: column; }
 .search-bar, .pin-bar { position: relative; height: var(--bar-h); display: flex; align-items: center; gap: var(--sp-2); padding: 0 var(--sp-2) 0 var(--sp-4); background: var(--glass); backdrop-filter: blur(16px) saturate(1.5); -webkit-backdrop-filter: blur(16px) saturate(1.5); border-bottom: 1px solid var(--border); }

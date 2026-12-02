@@ -61,6 +61,7 @@ export const en: Dict = {
 
   // chat list
   'chats.search': 'Search chats',
+  'chats.createGroup': 'Create group',
   'chats.newGroup': 'New group',
   'chats.empty': 'No chats yet',
   'chats.emptyHint': 'Add a friend and say hello',
@@ -240,6 +241,17 @@ export const en: Dict = {
   'pin.delete': 'Delete',
   'pin.entered': '{n} of {total} digits entered',
   'pin.notifyLocked': 'You have a new message',
+  'userProfile.title': 'Profile',
+  'userProfile.open': "View {name}'s profile",
+  'userProfile.view': 'View profile',
+  'userProfile.message': 'Message',
+  'userProfile.friend': 'Friends',
+  'userProfile.notFriend': 'Not friends yet',
+  'userProfile.requestSent': 'Friend request sent',
+  'userProfile.requestReceived': 'Sent you a friend request',
+  'userProfile.blocked': 'You blocked this user',
+  'userProfile.cancelRequest': 'Cancel request',
+  'userProfile.commonGroups': 'Groups in common ({n})',
   'settings.about': 'About',
   'settings.version': 'Version {v}',
 }

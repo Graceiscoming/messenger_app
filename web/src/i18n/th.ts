@@ -60,6 +60,7 @@ export const th = {
 
   // chat list
   'chats.search': 'ค้นหาแชท',
+  'chats.createGroup': 'สร้างกลุ่ม',
   'chats.newGroup': 'สร้างกลุ่มใหม่',
   'chats.empty': 'ยังไม่มีแชท',
   'chats.emptyHint': 'เริ่มจากเพิ่มเพื่อน แล้วทักทายกันได้เลย',
@@ -239,6 +240,17 @@ export const th = {
   'pin.delete': 'ลบ',
   'pin.entered': 'ใส่แล้ว {n} จาก {total} หลัก',
   'pin.notifyLocked': 'คุณมีข้อความใหม่',
+  'userProfile.title': 'โปรไฟล์',
+  'userProfile.open': 'ดูโปรไฟล์ของ {name}',
+  'userProfile.view': 'ดูโปรไฟล์',
+  'userProfile.message': 'ส่งข้อความ',
+  'userProfile.friend': 'เป็นเพื่อนกันแล้ว',
+  'userProfile.notFriend': 'ยังไม่ได้เป็นเพื่อนกัน',
+  'userProfile.requestSent': 'ส่งคำขอเป็นเพื่อนแล้ว รอการตอบรับ',
+  'userProfile.requestReceived': 'ส่งคำขอเป็นเพื่อนถึงคุณ',
+  'userProfile.blocked': 'คุณบล็อกผู้ใช้นี้อยู่',
+  'userProfile.cancelRequest': 'ยกเลิกคำขอ',
+  'userProfile.commonGroups': 'กลุ่มที่อยู่ร่วมกัน ({n})',
   'settings.about': 'เกี่ยวกับ',
   'settings.version': 'เวอร์ชัน {v}',
 }
