@@ -80,6 +80,8 @@ internal sealed class ConversationConfiguration : IEntityTypeConfiguration<Conve
         b.Ignore(x => x.IsGroup);
         b.HasOne<Attachment>().WithMany().HasForeignKey(x => x.AvatarAttachmentId).OnDelete(DeleteBehavior.SetNull);
         b.HasOne<User>().WithMany().HasForeignKey(x => x.CreatedById).OnDelete(DeleteBehavior.SetNull);
+        b.HasOne<Message>().WithMany().HasForeignKey(x => x.PinnedMessageId).OnDelete(DeleteBehavior.SetNull);
+        b.HasOne<User>().WithMany().HasForeignKey(x => x.PinnedById).OnDelete(DeleteBehavior.SetNull);
         b.HasMany(x => x.Members).WithOne().HasForeignKey(m => m.ConversationId).OnDelete(DeleteBehavior.Cascade);
         b.Navigation(x => x.Members).UsePropertyAccessMode(PropertyAccessMode.Field);
     }
@@ -118,6 +120,20 @@ internal sealed class MessageConfiguration : IEntityTypeConfiguration<Message>
         b.HasOne(x => x.ReplyTo).WithMany().HasForeignKey(x => x.ReplyToMessageId).OnDelete(DeleteBehavior.SetNull);
         b.HasIndex(x => x.AttachmentId);
         b.HasIndex(x => x.ReplyToMessageId);
+        b.HasMany(x => x.Reactions).WithOne().HasForeignKey(r => r.MessageId).OnDelete(DeleteBehavior.Cascade);
+        b.Navigation(x => x.Reactions).UsePropertyAccessMode(PropertyAccessMode.Field);
+    }
+}
+
+internal sealed class MessageReactionConfiguration : IEntityTypeConfiguration<MessageReaction>
+{
+    public void Configure(EntityTypeBuilder<MessageReaction> b)
+    {
+        // One reaction per user per message (BR-12): the key itself enforces it.
+        b.ToTable("message_reactions");
+        b.HasKey(x => new { x.MessageId, x.UserId });
+        b.Property(x => x.Emoji).HasMaxLength(16);
+        b.HasOne<User>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
     }
 }
 

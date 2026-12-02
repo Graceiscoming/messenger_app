@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { errorMessage } from '../api/client'
@@ -6,18 +6,38 @@ import { conversationsApi, messagesApi } from '../api/endpoints'
 import Avatar from '../components/Avatar'
 import Composer from '../components/Composer'
 import GroupInfoDialog from '../components/GroupInfoDialog'
-import { BackIcon, ChatIcon, InfoIcon } from '../components/icons'
+import { BackIcon, ChatIcon, CloseIcon, InfoIcon, PinIcon, SearchIcon } from '../components/icons'
 import MessageBubble from '../components/MessageBubble'
 import { EmptyState, MessagesSkeleton } from '../components/Skeletons'
-import { patchConversation, patchMessage, useConversation, useFriends, useMessages } from '../hooks/queries'
+import { patchConversation, patchMessage, upsertConversation, useConversation, useFriends, useMessages } from '../hooks/queries'
 import { useT } from '../i18n'
 import { activeConversation } from '../store/activeConversation'
 import { useMe } from '../store/authContext'
 import { useTypingUsers } from '../store/typing'
 import type { MessageDto } from '../types/api'
-import { convAvatar, convTitle, formatDay, otherMember, parseDate, sameDay } from '../utils/format'
+import { convAvatar, convTitle, formatDay, formatTime, otherMember, parseDate, sameDay } from '../utils/format'
 
 const GROUP_GAP_MS = 5 * 60_000
+const SEARCH_DEBOUNCE_MS = 300
+const HIGHLIGHT_MS = 2500
+/** Older pages loaded at most while jumping to a search result / the pinned message. */
+const MAX_JUMP_PAGES = 40
+
+/** Wraps case-insensitive matches of q in <mark>. */
+function Highlighted({ text, q }: { text: string; q: string }) {
+  const needle = q.trim().toLowerCase()
+  if (!needle) return <>{text}</>
+  const parts: ReactNode[] = []
+  const lower = text.toLowerCase()
+  let from = 0
+  for (let i = lower.indexOf(needle); i >= 0; i = lower.indexOf(needle, from)) {
+    if (i > from) parts.push(text.slice(from, i))
+    parts.push(<mark key={i}>{text.slice(i, i + needle.length)}</mark>)
+    from = i + needle.length
+  }
+  parts.push(text.slice(from))
+  return <>{parts}</>
+}
 
 export default function ChatRoom() {
   const { id = '' } = useParams()
@@ -41,6 +61,12 @@ function ChatRoomInner({ id }: { id: string }) {
   const [error, setError] = useState<string | null>(null)
   const [showInfo, setShowInfo] = useState(false)
   const [lightbox, setLightbox] = useState<string | null>(null)
+  const [searchOpen, setSearchOpen] = useState(false)
+  const [query, setQuery] = useState('')
+  // Results remember which query produced them, so "searching" is derived instead of stored.
+  const [found, setFound] = useState<{ q: string; items: MessageDto[] } | null>(null)
+  const [highlight, setHighlight] = useState<number | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
   // Messages with an id above this arrived after the room finished loading -> animate them in.
   const [baseline, setBaseline] = useState<number | null>(null)
 
@@ -79,6 +105,27 @@ function ChatRoomInner({ id }: { id: string }) {
     conversationsApi.markRead(id, newest.id).catch(() => { lastMarked.current = 0 })
   }, [newest, visible, unread, id, me.id, qc])
 
+  // Debounced search; stale responses are ignored.
+  const q = query.trim()
+  const results = found && found.q === q ? found.items : null
+  const searching = !!q && results === null
+  useEffect(() => {
+    if (!searchOpen || !q) return
+    let stale = false
+    const timer = setTimeout(() => {
+      messagesApi.search(id, q)
+        .then((items) => { if (!stale) setFound({ q, items }) })
+        .catch((err) => { if (!stale) { setFound({ q, items: [] }); setError(errorMessage(err)) } })
+    }, SEARCH_DEBOUNCE_MS)
+    return () => { stale = true; clearTimeout(timer) }
+  }, [q, searchOpen, id])
+
+  useEffect(() => {
+    if (highlight === null) return
+    const timer = setTimeout(() => setHighlight(null), HIGHLIGHT_MS)
+    return () => clearTimeout(timer)
+  }, [highlight])
+
   const scrollBottom = useCallback(() => {
     const el = scrollRef.current
     if (el) el.scrollTop = el.scrollHeight
@@ -105,13 +152,55 @@ function ChatRoomInner({ id }: { id: string }) {
     }
   }
 
+  /** Loads older pages until the message is in the list, then scrolls to it and highlights it. */
+  const jumpTo = async (messageId: number) => {
+    setNotice(null)
+    const loaded = (pages?: MessageDto[][]) => !!pages?.some((p) => p.some((m) => m.id === messageId))
+    stick.current = false
+    let data = msgs.data
+    let more = msgs.hasNextPage
+    for (let i = 0; !loaded(data?.pages) && more && i < MAX_JUMP_PAGES; i++) {
+      const r = await msgs.fetchNextPage()
+      data = r.data
+      more = r.hasNextPage
+    }
+    if (!loaded(data?.pages)) { setNotice(t('search.notLoaded')); return }
+    setHighlight(messageId)
+    requestAnimationFrame(() =>
+      document.getElementById(`msg-${messageId}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' }))
+  }
+
+  const react = async (m: MessageDto, emoji: string) => {
+    setMenuFor(null)
+    setError(null)
+    const mine = m.reactions?.find((r) => r.userIds.includes(me.id))?.emoji
+    try {
+      const reactions = mine === emoji ? await messagesApi.unreact(m.id) : await messagesApi.react(m.id, emoji)
+      patchMessage(qc, id, m.id, { reactions })
+    } catch (err) {
+      setError(errorMessage(err))
+    }
+  }
+
+  const togglePin = async (messageId: number | null) => {
+    setMenuFor(null)
+    setError(null)
+    try {
+      upsertConversation(qc, messageId === null ? await conversationsApi.unpin(id) : await conversationsApi.pin(id, messageId))
+    } catch (err) {
+      setError(errorMessage(err))
+    }
+  }
+
+  const closeSearch = () => { setSearchOpen(false); setQuery(''); setFound(null) }
+
   const unsend = async (m: MessageDto) => {
     setMenuFor(null)
     if (!window.confirm(t('msg.confirmUnsend'))) return
     setError(null)
     try {
       await messagesApi.unsend(m.id)
-      const patch = { isUnsent: true, content: null, attachmentUrl: null, sticker: null }
+      const patch = { isUnsent: true, content: null, attachmentUrl: null, sticker: null, reactions: [] }
       patchMessage(qc, id, m.id, patch)
       patchConversation(qc, id, (c) => (c.lastMessage?.id === m.id ? { ...c, lastMessage: { ...c.lastMessage, ...patch } } : c))
     } catch (err) {
@@ -132,6 +221,14 @@ function ChatRoomInner({ id }: { id: string }) {
   const readOnlyDirect = !!other && !!friends && !friend
   const readOnly = c?.isReadOnly === true || readOnlyDirect || forbidden !== null
   const title = c ? convTitle(c, me.id) : ''
+  const myRole = c?.members.find((m) => m.user.id === me.id)?.role
+  const canReact = !!c && !readOnly
+  // BR-13: groups -> owner/admin; direct rooms -> either member while writable.
+  const canPin = !!c && (c.type === 'Group' ? myRole === 'Owner' || myRole === 'Admin' : !readOnly)
+  const pinned = c?.pinnedMessage ?? null
+  const preview = (m: MessageDto) =>
+    m.type === 'Sticker' ? t('preview.sticker') : m.type === 'Image' ? (m.content || t('preview.image')) : (m.content ?? '')
+  const bars = (searchOpen ? 1 : 0) + (pinned ? 1 : 0)
   const typingNames = typingIds
     .map((u) => c?.members.find((m) => m.user.id === u)?.user.displayName)
     .filter(Boolean) as string[]
@@ -161,12 +258,58 @@ function ChatRoomInner({ id }: { id: string }) {
               : friend ? (friend.isOnline ? t('common.online') : t('common.offline')) : ''}
           </small>
         </div>
+        <button className={`icon-btn${searchOpen ? ' on' : ''}`} onClick={() => (searchOpen ? closeSearch() : setSearchOpen(true))}
+          aria-label={t('search.open')} title={t('search.open')} aria-expanded={searchOpen} disabled={!c}><SearchIcon /></button>
         {c?.type === 'Group' && (
           <button className="icon-btn" onClick={() => setShowInfo(true)} aria-label={t('chat.groupInfo')} title={t('chat.groupInfo')}><InfoIcon /></button>
         )}
       </header>
 
-      <div className="messages" ref={scrollRef} onScroll={onScroll} onClick={() => setMenuFor(null)}>
+      {bars > 0 && (
+        <div className="chat-bars">
+          {searchOpen && (
+            <div className="search-bar" role="search">
+              <SearchIcon />
+              <input autoFocus value={query} onChange={(e) => setQuery(e.target.value)} maxLength={100}
+                placeholder={t('search.placeholder')} aria-label={t('search.placeholder')}
+                onKeyDown={(e) => { if (e.key === 'Escape') closeSearch() }} />
+              {q && results && !searching && <small>{t('search.results', { n: results.length })}</small>}
+              <button className="icon-btn" onClick={closeSearch} aria-label={t('search.close')}><CloseIcon /></button>
+              {q && results && (
+                <ul className="search-results" aria-live="polite">
+                  {results.length === 0 && <li className="empty">{t('search.none')}</li>}
+                  {results.map((m) => (
+                    <li key={m.id}>
+                      <button type="button" onClick={() => { closeSearch(); void jumpTo(m.id) }}>
+                        <Avatar url={m.sender.avatarUrl} name={m.sender.displayName} size={28} />
+                        <span className="search-main">
+                          <span className="search-head"><b>{m.sender.displayName}</b><small>{formatDay(m.createdAt)} {formatTime(m.createdAt)}</small></span>
+                          <span className="search-text"><Highlighted text={preview(m)} q={query} /></span>
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
+          {pinned && (
+            <div className="pin-bar">
+              <button type="button" className="pin-main" onClick={() => void jumpTo(pinned.message.id)} aria-label={t('pin.jump')}>
+                <PinIcon />
+                <span className="pin-text">
+                  <small>{pinned.pinnedBy ? t('pin.by', { name: pinned.pinnedBy.displayName }) : t('pin.label')}</small>
+                  <span>{pinned.message.sender.displayName}: {preview(pinned.message)}</span>
+                </span>
+              </button>
+              {canPin && <button className="icon-btn" onClick={() => void togglePin(null)} aria-label={t('msg.unpin')} title={t('msg.unpin')}><CloseIcon /></button>}
+            </div>
+          )}
+        </div>
+      )}
+
+      <div className="messages" ref={scrollRef} onScroll={onScroll} onClick={() => setMenuFor(null)}
+        style={bars > 0 ? { paddingTop: `calc(var(--header-h) + ${bars} * var(--bar-h) + var(--sp-3))` } : undefined}>
         {msgs.isFetchingNextPage && <div className="loading-older">{t('chat.loadingOlder')}</div>}
         {msgs.isLoading && <MessagesSkeleton />}
         {msgs.isError && <div className="empty error">{t('chat.loadError')} <button className="link" onClick={() => void msgs.refetch()}>{t('common.retry')}</button></div>}
@@ -177,7 +320,7 @@ function ChatRoomInner({ id }: { id: string }) {
           const prev = messages[i - 1]
           const next = messages[i + 1]
           return (
-            <div key={m.id}>
+            <div key={m.id} id={`msg-${m.id}`}>
               {(i === 0 || !sameDay(prev.createdAt, m.createdAt)) && (
                 <div className="day-sep"><span>{formatDay(m.createdAt)}</span></div>
               )}
@@ -190,9 +333,16 @@ function ChatRoomInner({ id }: { id: string }) {
                 animate={baseline !== null && m.id > baseline}
                 readLabel={readLabel(m)}
                 menuOpen={menuFor === m.id}
+                meId={me.id}
+                canReact={canReact}
+                canPin={canPin}
+                pinned={pinned?.message.id === m.id}
+                highlighted={highlight === m.id}
                 onToggleMenu={() => setMenuFor(menuFor === m.id ? null : m.id)}
                 onReply={() => { setReply(m); setMenuFor(null) }}
                 onUnsend={() => void unsend(m)}
+                onReact={(e) => void react(m, e)}
+                onTogglePin={() => void togglePin(pinned?.message.id === m.id ? null : m.id)}
                 onImageClick={setLightbox}
                 onMediaLoad={() => { if (stick.current) scrollBottom() }}
               />
@@ -208,6 +358,7 @@ function ChatRoomInner({ id }: { id: string }) {
       </div>
 
       {error && <p className="error pad" role="alert">{error}</p>}
+      {notice && <p className="notice pad" role="status">{notice}</p>}
       {readOnly && <div className="readonly-note">{forbidden ?? t('chat.readonly')}</div>}
       <Composer
         conversationId={id}

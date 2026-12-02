@@ -111,6 +111,18 @@ namespace Messenger.Data.Migrations
                         .HasColumnType("character varying(100)")
                         .HasColumnName("name");
 
+                    b.Property<DateTime?>("PinnedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("pinned_at");
+
+                    b.Property<Guid?>("PinnedById")
+                        .HasColumnType("uuid")
+                        .HasColumnName("pinned_by_id");
+
+                    b.Property<long?>("PinnedMessageId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("pinned_message_id");
+
                     b.Property<short>("Type")
                         .HasColumnType("smallint")
                         .HasColumnName("type");
@@ -127,6 +139,12 @@ namespace Messenger.Data.Migrations
                     b.HasIndex("DirectKey")
                         .IsUnique()
                         .HasDatabaseName("ix_conversations_direct_key");
+
+                    b.HasIndex("PinnedById")
+                        .HasDatabaseName("ix_conversations_pinned_by_id");
+
+                    b.HasIndex("PinnedMessageId")
+                        .HasDatabaseName("ix_conversations_pinned_message_id");
 
                     b.ToTable("conversations", (string)null);
                 });
@@ -276,6 +294,35 @@ namespace Messenger.Data.Migrations
                         {
                             t.HasCheckConstraint("ck_messages_text_has_content", "type <> 0 OR content IS NOT NULL OR unsent_at IS NOT NULL");
                         });
+                });
+
+            modelBuilder.Entity("Messenger.Domain.Entities.MessageReaction", b =>
+                {
+                    b.Property<long>("MessageId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("message_id");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Emoji")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("emoji");
+
+                    b.HasKey("MessageId", "UserId")
+                        .HasName("pk_message_reactions");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_message_reactions_user_id");
+
+                    b.ToTable("message_reactions", (string)null);
                 });
 
             modelBuilder.Entity("Messenger.Domain.Entities.RefreshToken", b =>
@@ -1714,6 +1761,18 @@ namespace Messenger.Data.Migrations
                         .HasForeignKey("CreatedById")
                         .OnDelete(DeleteBehavior.SetNull)
                         .HasConstraintName("fk_conversations_users_created_by_id");
+
+                    b.HasOne("Messenger.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("PinnedById")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_conversations_users_pinned_by_id");
+
+                    b.HasOne("Messenger.Domain.Entities.Message", null)
+                        .WithMany()
+                        .HasForeignKey("PinnedMessageId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_conversations_messages_pinned_message_id");
                 });
 
             modelBuilder.Entity("Messenger.Domain.Entities.ConversationMember", b =>
@@ -1797,6 +1856,23 @@ namespace Messenger.Data.Migrations
                     b.Navigation("Sticker");
                 });
 
+            modelBuilder.Entity("Messenger.Domain.Entities.MessageReaction", b =>
+                {
+                    b.HasOne("Messenger.Domain.Entities.Message", null)
+                        .WithMany("Reactions")
+                        .HasForeignKey("MessageId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_message_reactions_messages_message_id");
+
+                    b.HasOne("Messenger.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_message_reactions_users_user_id");
+                });
+
             modelBuilder.Entity("Messenger.Domain.Entities.RefreshToken", b =>
                 {
                     b.HasOne("Messenger.Domain.Entities.User", null)
@@ -1846,6 +1922,11 @@ namespace Messenger.Data.Migrations
             modelBuilder.Entity("Messenger.Domain.Entities.Conversation", b =>
                 {
                     b.Navigation("Members");
+                });
+
+            modelBuilder.Entity("Messenger.Domain.Entities.Message", b =>
+                {
+                    b.Navigation("Reactions");
                 });
 
             modelBuilder.Entity("Messenger.Domain.Entities.StickerPack", b =>

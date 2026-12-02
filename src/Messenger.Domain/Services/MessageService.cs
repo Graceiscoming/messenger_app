@@ -20,25 +20,18 @@ internal sealed class MessageService(
     IRealtimeNotifier notifier,
     IUnitOfWork uow,
     IClock clock,
-    IOptions<DomainOptions.ChatOptions> chat) : IMessageService
+    IOptions<DomainOptions.ChatOptions> chat,
+    ConversationDtoBuilder dtos) : IMessageService
 {
     private const int MaxPageSize = 100;
+    private const int MaxSearchResults = 50;
+    private const int MaxSearchLength = 100;
 
     public async Task<MessageDto> SendAsync(Guid me, Guid conversationId, SendMessageDto dto, CancellationToken ct = default)
     {
         var conversation = await conversations.FindByIdWithMembersAsync(conversationId, ct)
                            ?? throw new NotFoundException("Conversation not found.");
-        if (!conversation.IsMember(me))
-            throw new ForbiddenException("You are not a member of this conversation.");
-
-        if (conversation.Type == ConversationType.Direct)
-        {
-            // BR-2 / BR-5: only accepted friends without any block; otherwise the room is read-only.
-            var other = conversation.OtherMemberId(me)
-                        ?? throw new ForbiddenException("This conversation is read-only.");
-            if (!await friends.AreFriendsAsync(me, other, ct) || await blocks.ExistsBetweenAsync(me, other, ct))
-                throw new ForbiddenException("You can only send messages to friends.");
-        }
+        await EnsureCanWriteAsync(conversation, me, ct);
 
         var sender = await users.FindByIdAsync(me, ct) ?? throw new NotFoundException("User not found.");
         var now = clock.UtcNow;
@@ -133,11 +126,94 @@ internal sealed class MessageService(
             throw new ConflictException("The unsend window has passed.");             // BR-8
 
         var attachmentId = message.AttachmentId;
-        message.Unsend(now);                                                          // BR-9
+        message.Unsend(now);                                                          // BR-9 (also drops reactions)
+        var wasPinned = conversation.PinnedMessageId == message.Id && conversation.Unpin(); // BR-14
         await uow.SaveChangesAsync(ct);
 
         if (attachmentId is not null) await files.DeleteAsync(attachmentId.Value, ct); // BR-9
         await notifier.NotifyMessageUnsent(message.ConversationId, message.Id, ct);
+        if (wasPinned)
+        {
+            foreach (var uid in conversation.ActiveMembers.Select(m => m.UserId).ToList())
+            {
+                var dto = await dtos.BuildOneAsync(uid, conversation.Id, ct);
+                if (dto is not null) await notifier.NotifyConversationChanged(uid, dto, ct);
+            }
+        }
+    }
+
+    public async Task<IReadOnlyList<MessageDto>> SearchAsync(Guid me, Guid conversationId, string query, CancellationToken ct = default)
+    {
+        var text = query?.Trim() ?? "";
+        if (text.Length == 0 || text.Length > MaxSearchLength)
+            throw new ValidationException("q", $"Search text must be 1-{MaxSearchLength} characters.");
+
+        // Read access only: allowed in read-only rooms too (history stays readable, BR-5).
+        if (!await conversations.IsActiveMemberAsync(conversationId, me, ct))
+        {
+            _ = await conversations.FindByIdWithMembersAsync(conversationId, ct)
+                ?? throw new NotFoundException("Conversation not found.");
+            throw new ForbiddenException("You are not a member of this conversation.");
+        }
+
+        var found = await messages.SearchAsync(conversationId, text, MaxSearchResults, ct);
+        return found.Select(m => m.ToDto()).ToList();
+    }
+
+    public async Task<IReadOnlyList<ReactionDto>> SetReactionAsync(Guid me, long messageId, string emoji, CancellationToken ct = default)
+    {
+        if (string.IsNullOrEmpty(emoji) || !MessageReaction.Allowed.Contains(emoji))       // BR-12
+            throw new ValidationException("emoji", $"Emoji must be one of: {string.Join(" ", MessageReaction.Allowed)}");
+
+        var message = await LoadReactableAsync(me, messageId, ct);
+        if (message.SetReaction(me, emoji, clock.UtcNow))
+            await uow.SaveChangesAsync(ct);
+        return await PublishReactionsAsync(message, ct);
+    }
+
+    public async Task<IReadOnlyList<ReactionDto>> RemoveReactionAsync(Guid me, long messageId, CancellationToken ct = default)
+    {
+        var message = await LoadReactableAsync(me, messageId, ct);
+        if (message.RemoveReaction(me))
+            await uow.SaveChangesAsync(ct);
+        return await PublishReactionsAsync(message, ct);
+    }
+
+    /// <summary>BR-12: members who may write in the room can react to non-system, not-unsent messages.</summary>
+    private async Task<Message> LoadReactableAsync(Guid me, long messageId, CancellationToken ct)
+    {
+        var message = await messages.FindByIdAsync(messageId, ct) ?? throw new NotFoundException("Message not found.");
+        var conversation = await conversations.FindByIdWithMembersAsync(message.ConversationId, ct)
+                           ?? throw new NotFoundException("Conversation not found.");
+        await EnsureCanWriteAsync(conversation, me, ct);
+        if (message.Type == MessageType.System)
+            throw new ValidationException("messageId", "System messages cannot have reactions.");
+        if (message.IsUnsent)
+            throw new ConflictException("Message was unsent.");
+        return message;
+    }
+
+    private async Task<IReadOnlyList<ReactionDto>> PublishReactionsAsync(Message message, CancellationToken ct)
+    {
+        var reactions = message.Reactions.ToDtos();
+        await notifier.NotifyReactionChanged(message.ConversationId, message.Id, reactions, ct);
+        return reactions;
+    }
+
+    /// <summary>Active member, and for Direct rooms still friends without a block (BR-2 / BR-5).</summary>
+    private async Task EnsureCanWriteAsync(Conversation conversation, Guid me, CancellationToken ct)
+    {
+        if (!conversation.IsMember(me))
+            throw new ForbiddenException("You are not a member of this conversation.");
+
+        if (conversation.Type == ConversationType.Direct)
+        {
+            // Otherwise the room is read-only.
+            var other = conversation.OtherMemberId(me)
+                        ?? throw new ForbiddenException("This conversation is read-only.");
+            if (!await friends.AreFriendsAsync(me, other, ct) || await blocks.ExistsBetweenAsync(me, other, ct))
+                throw new ForbiddenException("You can only send messages to friends.");
+        }
     }
 
     public async Task<IReadOnlyList<StickerPackDto>> ListStickersAsync(CancellationToken ct = default)

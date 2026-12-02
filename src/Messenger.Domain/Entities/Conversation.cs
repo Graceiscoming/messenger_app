@@ -20,6 +20,10 @@ public sealed class Conversation
     public DateTime CreatedAt { get; private set; }
     public long? LastMessageId { get; private set; }
     public DateTime? LastMessageAt { get; private set; }
+    /// <summary>The one pinned message of the room (null = nothing pinned).</summary>
+    public long? PinnedMessageId { get; private set; }
+    public Guid? PinnedById { get; private set; }
+    public DateTime? PinnedAt { get; private set; }
 
     /// <summary>All members including those who left (LeftAt != null).</summary>
     public IReadOnlyCollection<ConversationMember> Members => _members;
@@ -86,6 +90,24 @@ public sealed class Conversation
 
     public void Rename(string name) => Name = name.Trim();
     public void SetAvatar(Guid? attachmentId) => AvatarAttachmentId = attachmentId;
+
+    /// <summary>Pins a message, replacing any previous pin (one pin per room).</summary>
+    public void Pin(long messageId, Guid byUserId, DateTime now)
+    {
+        PinnedMessageId = messageId;
+        PinnedById = byUserId;
+        PinnedAt = now;
+    }
+
+    /// <summary>Clears the pin. Returns false if nothing was pinned.</summary>
+    public bool Unpin()
+    {
+        if (PinnedMessageId is null) return false;
+        PinnedMessageId = null;
+        PinnedById = null;
+        PinnedAt = null;
+        return true;
+    }
 
     public void RegisterMessage(long messageId, DateTime at)
     {

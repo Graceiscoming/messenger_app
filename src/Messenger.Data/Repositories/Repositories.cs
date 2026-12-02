@@ -101,7 +101,7 @@ internal sealed class ConversationRepository(MessengerDbContext db) : IConversat
     /// <summary>
     /// Constant number of queries (3) regardless of the number of conversations:
     /// 1) ids + last message id + unread count computed in SQL via correlated subqueries,
-    /// 2) conversations with members + users, 3) last messages with sender + sticker.
+    /// 2) conversations with members + users, 3) last + pinned messages with sender + sticker.
     /// </summary>
     private async Task<IReadOnlyList<ConversationSummary>> LoadSummariesAsync(Guid userId, Guid? onlyId, CancellationToken ct)
     {
@@ -125,15 +125,19 @@ internal sealed class ConversationRepository(MessengerDbContext db) : IConversat
             .Include(c => c.Members).ThenInclude(m => m.User)
             .Where(c => convIds.Contains(c.Id)).ToListAsync(ct)).ToDictionary(c => c.Id);
 
-        var lastIds = rows.Where(r => r.LastId != null).Select(r => r.LastId!.Value).ToList();
+        // Last messages and pinned messages come back in the same query.
+        var wantedIds = rows.Where(r => r.LastId != null).Select(r => r.LastId!.Value)
+            .Concat(convs.Values.Where(c => c.PinnedMessageId != null).Select(c => c.PinnedMessageId!.Value))
+            .Distinct().ToList();
         var msgs = (await db.Messages.AsNoTracking()
             .Include(m => m.Sender).Include(m => m.Sticker)
-            .Where(m => lastIds.Contains(m.Id)).ToListAsync(ct)).ToDictionary(m => m.Id);
+            .Where(m => wantedIds.Contains(m.Id)).ToListAsync(ct)).ToDictionary(m => m.Id);
 
         return rows.Select(r => new ConversationSummary(
             convs[r.Id],
             r.LastId is { } id && msgs.TryGetValue(id, out var m) ? m : null,
-            r.Unread)).ToList();
+            r.Unread,
+            convs[r.Id].PinnedMessageId is { } pid && msgs.TryGetValue(pid, out var p) ? p : null)).ToList();
     }
 
     public async Task<IReadOnlyList<Guid>> ListConversationIdsForUserAsync(Guid userId, CancellationToken ct = default)
@@ -151,7 +155,8 @@ internal sealed class MessageRepository(MessengerDbContext db) : IMessageReposit
 {
     private IQueryable<Message> WithIncludes => db.Messages
         .Include(m => m.Sender).Include(m => m.Sticker)
-        .Include(m => m.ReplyTo).ThenInclude(r => r!.Sender);
+        .Include(m => m.ReplyTo).ThenInclude(r => r!.Sender)
+        .Include(m => m.Reactions);
 
     public async Task AddAsync(Message message, CancellationToken ct = default) => await db.Messages.AddAsync(message, ct);
 
@@ -169,6 +174,17 @@ internal sealed class MessageRepository(MessengerDbContext db) : IMessageReposit
         => await db.Messages.AsNoTracking()
             .Where(m => m.AttachmentId == attachmentId && m.UnsentAt == null)
             .Select(m => m.ConversationId).Distinct().ToListAsync(ct);
+
+    public async Task<IReadOnlyList<Message>> SearchAsync(Guid conversationId, string text, int limit, CancellationToken ct = default)
+    {
+        // Literal match: escape the LIKE wildcards so "50%" or "a_b" mean exactly that.
+        var pattern = "%" + text.Replace(@"\", @"\\").Replace("%", @"\%").Replace("_", @"\_") + "%";
+        return await WithIncludes.AsNoTracking().AsSplitQuery()
+            .Where(m => m.ConversationId == conversationId && m.UnsentAt == null
+                        && (m.Type == MessageType.Text || m.Type == MessageType.Image)
+                        && m.Content != null && EF.Functions.ILike(m.Content, pattern, @"\"))
+            .OrderByDescending(m => m.Id).Take(limit).ToListAsync(ct);
+    }
 }
 
 internal sealed class AttachmentRepository(MessengerDbContext db) : IAttachmentRepository

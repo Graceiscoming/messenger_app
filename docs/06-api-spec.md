@@ -46,6 +46,8 @@ Error format (RFC 7807 ProblemDetails): `{ "type", "title", "status", "detail" }
 | PUT | `/conversations/{id}/members/{userId}/role` | `{ role }` (Owner) |
 | POST | `/conversations/{id}/leave` | ออกจากกลุ่ม |
 | POST | `/conversations/{id}/read` | `{ messageId }` อัปเดตอ่านแล้ว |
+| PUT | `/conversations/{id}/pin` | `{ messageId }` ปักหมุดข้อความ (แทนอันเดิม) → 200 ConversationDto (กลุ่ม: Owner/Admin, 1:1: สมาชิกที่ยังส่งข้อความได้) |
+| DELETE | `/conversations/{id}/pin` | เลิกปักหมุด → 200 ConversationDto |
 
 ### Messages
 | Method | Path | คำอธิบาย |
@@ -53,6 +55,12 @@ Error format (RFC 7807 ProblemDetails): `{ "type", "title", "status", "detail" }
 | GET | `/conversations/{id}/messages?beforeId=&limit=30` | ประวัติ (ใหม่→เก่า) |
 | POST | `/conversations/{id}/messages` | ส่งข้อความ |
 | DELETE | `/messages/{id}` | Unsend (เจ้าของเท่านั้น) |
+| GET | `/conversations/{id}/messages/search?q=` | ค้นหาข้อความในห้อง (ไม่สนตัวพิมพ์, Text + caption รูป, ไม่รวมที่ unsend) ใหม่→เก่า สูงสุด 50 → 200 MessageDto[] |
+| PUT | `/messages/{id}/reaction` | `{ emoji }` ใส่/เปลี่ยน reaction ของตัวเอง → 200 ReactionDto[] |
+| DELETE | `/messages/{id}/reaction` | เอา reaction ของตัวเองออก → 200 ReactionDto[] |
+
+`MessageDto.reactions` = `[{ emoji, userIds[] }]` (ว่างเมื่อ unsend และใน lastMessage ของรายการห้อง) ·
+`ConversationDto.pinnedMessage` = `{ message: MessageDto, pinnedBy: UserDto | null, pinnedAt }` หรือ `null`
 
 ตัวอย่าง body ส่งข้อความ
 ```json
@@ -86,6 +94,7 @@ Error format (RFC 7807 ProblemDetails): `{ "type", "title", "status", "detail" }
 | `FriendRemoved` | `{ userId }` | ถูกลบเพื่อน |
 | `PresenceChanged` | `{ userId, isOnline }` | ออนไลน์/ออฟไลน์ (ส่งให้เพื่อน) |
 | `UserTyping` | `{ conversationId, userId }` | กำลังพิมพ์ |
+| `ReactionChanged` | `{ conversationId, messageId, reactions }` | reaction ของข้อความเปลี่ยน (ส่งเข้า group `conv:{id}`) |
 
 **Client → Server:** `Typing(conversationId)`
 
@@ -97,4 +106,6 @@ Error format (RFC 7807 ProblemDetails): `{ "type", "title", "status", "detail" }
 | displayName | 1–50 ตัว |
 | message content | 1–2000 ตัว (ไม่ใช่ whitespace ล้วน) |
 | group name | 1–50 ตัว |
+| search `q` | 1–100 ตัว (หลัง trim), `%` และ `_` เป็นตัวอักษรธรรมดา |
+| reaction `emoji` | หนึ่งใน 👍 ❤️ 😂 😮 😢 🙏 |
 | image | jpeg/png/webp/gif, ≤ 5 MB, ตรวจ magic bytes ไม่เชื่อ extension อย่างเดียว |

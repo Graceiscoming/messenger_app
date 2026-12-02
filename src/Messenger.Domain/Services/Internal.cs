@@ -41,7 +41,23 @@ internal static class Mapper
             unsent ? null : m.Content,
             unsent ? null : FileUrl(m.AttachmentId),
             unsent ? null : m.Sticker?.ToDto(),
-            reply, m.CreatedAt, unsent);
+            reply, m.CreatedAt, unsent,
+            unsent ? [] : m.Reactions.ToDtos());
+    }
+
+    /// <summary>Groups reactions by emoji in MessageReaction.Allowed order; users oldest reaction first.</summary>
+    public static IReadOnlyList<ReactionDto> ToDtos(this IEnumerable<MessageReaction> reactions)
+        => reactions
+            .GroupBy(r => r.Emoji)
+            .OrderBy(g => AllowedIndex(g.Key))
+            .Select(g => new ReactionDto(g.Key, g.OrderBy(r => r.CreatedAt).Select(r => r.UserId).ToList()))
+            .ToList();
+
+    private static int AllowedIndex(string emoji)
+    {
+        for (var i = 0; i < MessageReaction.Allowed.Count; i++)
+            if (MessageReaction.Allowed[i] == emoji) return i;
+        return int.MaxValue;
     }
 }
 
@@ -128,9 +144,16 @@ internal sealed class ConversationDtoBuilder(
                 var other = c.OtherMemberId(viewerId);
                 readOnly = other is null || !friendIds.Contains(other.Value) || blockRelated.Contains(other.Value);
             }
+            PinnedMessageDto? pinned = null;
+            if (s.PinnedMessage is { IsUnsent: false } pm && c.PinnedAt is { } pinnedAt)
+            {
+                // Members (including left ones) are loaded with their User, so the pinner is usually among them.
+                var pinnedBy = c.PinnedById is { } pid ? c.GetMember(pid)?.User?.ToDto() : null;
+                pinned = new PinnedMessageDto(pm.ToDto(), pinnedBy, pinnedAt);
+            }
             result.Add(new ConversationDto(
                 c.Id, c.Type, c.Name, Mapper.FileUrl(c.AvatarAttachmentId), members,
-                s.LastMessage?.ToDto(), s.UnreadCount, readOnly));
+                s.LastMessage?.ToDto(), s.UnreadCount, readOnly, pinned));
         }
         return result;
     }

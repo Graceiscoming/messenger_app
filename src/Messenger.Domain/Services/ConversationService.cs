@@ -239,7 +239,57 @@ internal sealed class ConversationService(
     public Task<bool> IsMemberAsync(Guid me, Guid id, CancellationToken ct = default)
         => conversations.IsActiveMemberAsync(id, me, ct);
 
+    public async Task<ConversationDto> PinAsync(Guid me, Guid id, long messageId, CancellationToken ct = default)
+    {
+        var conversation = await LoadForPinAsync(me, id, ct);
+        var message = await messages.FindByIdAsync(messageId, ct);
+        if (message is null || message.ConversationId != id)
+            throw new NotFoundException("Message not found in this conversation.");
+        if (message.Type == MessageType.System)
+            throw new ValidationException("messageId", "System messages cannot be pinned.");
+        if (message.IsUnsent)
+            throw new ConflictException("Unsent messages cannot be pinned.");
+
+        if (conversation.PinnedMessageId != messageId)
+        {
+            conversation.Pin(messageId, me, clock.UtcNow);
+            await uow.SaveChangesAsync(ct);
+            await NotifyConversationChangedAsync(conversation.ActiveMembers.Select(m => m.UserId).ToList(), id, ct);
+        }
+        return await GetAsync(me, id, ct);
+    }
+
+    public async Task<ConversationDto> UnpinAsync(Guid me, Guid id, CancellationToken ct = default)
+    {
+        var conversation = await LoadForPinAsync(me, id, ct);
+        if (conversation.Unpin())
+        {
+            await uow.SaveChangesAsync(ct);
+            await NotifyConversationChangedAsync(conversation.ActiveMembers.Select(m => m.UserId).ToList(), id, ct);
+        }
+        return await GetAsync(me, id, ct);
+    }
+
     // ---------------------------------------------------------------- helpers
+
+    /// <summary>BR-13: groups -> Owner/Admin; Direct -> either member while the room is writable (BR-2/BR-5).</summary>
+    private async Task<Conversation> LoadForPinAsync(Guid me, Guid id, CancellationToken ct)
+    {
+        var conversation = await conversations.FindByIdWithMembersAsync(id, ct)
+                           ?? throw new NotFoundException("Conversation not found.");
+        var member = conversation.GetMember(me);
+        if (member is not { IsActive: true }) throw new ForbiddenException("You are not a member of this conversation.");
+        if (conversation.IsGroup)
+        {
+            if (!member.CanManageMembers()) throw new ForbiddenException("Only owners and admins can pin messages.");
+        }
+        else
+        {
+            var other = conversation.OtherMemberId(me) ?? throw new ForbiddenException("This conversation is read-only.");
+            await RequireFriendAsync(me, other, ct);
+        }
+        return conversation;
+    }
 
     private async Task RequireFriendAsync(Guid me, Guid other, CancellationToken ct)
     {

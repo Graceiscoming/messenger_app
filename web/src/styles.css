@@ -69,6 +69,7 @@
   --rail-w: 76px;
   --panel-w: 340px;
   --header-h: 68px;
+  --bar-h: 3rem;
 
   font-family: var(--font);
   color: var(--text);
@@ -568,3 +569,44 @@ a.list-item:hover, .list-item.clickable:hover, label.list-item:hover { backgroun
     scroll-behavior: auto !important;
   }
 }
+
+/* ---------- Search bar, pinned banner (under the chat header) ---------- */
+.chat-bars { position: absolute; top: var(--header-h); left: 0; right: 0; z-index: 4; display: flex; flex-direction: column; }
+.search-bar, .pin-bar { position: relative; height: var(--bar-h); display: flex; align-items: center; gap: var(--sp-2); padding: 0 var(--sp-2) 0 var(--sp-4); background: var(--glass); backdrop-filter: blur(16px) saturate(1.5); -webkit-backdrop-filter: blur(16px) saturate(1.5); border-bottom: 1px solid var(--border); }
+.search-bar { z-index: 2; } /* its results dropdown must cover the pinned banner below it */
+.search-bar > svg { color: var(--muted); flex-shrink: 0; }
+.search-bar input { flex: 1; min-width: 0; border: 0; background: none; color: var(--text); font: inherit; outline: none; padding: 0.4rem 0; }
+.search-bar small { color: var(--muted); white-space: nowrap; font-size: 0.78rem; }
+.search-results { position: absolute; top: 100%; left: var(--sp-2); right: var(--sp-2); margin: 4px 0 0; padding: 4px; list-style: none; max-height: min(22rem, 55vh); overflow-y: auto; background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--r-md); box-shadow: var(--shadow-3); animation: pop 140ms var(--ease); }
+.search-results .empty { padding: var(--sp-3); color: var(--muted); text-align: center; }
+.search-results button { display: flex; align-items: flex-start; gap: var(--sp-2); width: 100%; text-align: left; border: 0; background: none; padding: 0.5rem; border-radius: var(--r-sm); color: inherit; font: inherit; cursor: pointer; }
+.search-results button:hover, .search-results button:focus-visible { background: var(--surface-2); }
+.search-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.search-head { display: flex; justify-content: space-between; gap: var(--sp-2); font-size: 0.82rem; }
+.search-head small { color: var(--muted); white-space: nowrap; }
+.search-text { color: var(--text-2); font-size: 0.88rem; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+.search-text mark { background: color-mix(in srgb, var(--brand-to) 28%, transparent); color: inherit; border-radius: 3px; padding: 0 1px; }
+
+.pin-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--sp-2); border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; padding: 0; height: 100%; }
+.pin-main > svg { color: var(--accent-text); flex-shrink: 0; }
+.pin-text { min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.pin-text small { color: var(--accent-text); font-size: 0.72rem; font-weight: 600; }
+.pin-text span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.86rem; }
+
+/* ---------- Reactions ---------- */
+.react-picker { display: flex; gap: 2px; padding: 2px 2px 4px; margin-bottom: 2px; border-bottom: 1px solid var(--border); }
+.menu .react-picker button { width: auto; padding: 0.3rem 0.4rem; font-size: 1.15rem; line-height: 1; border-radius: var(--r-sm); transition: transform 0.12s var(--ease); }
+.menu .react-picker button:hover { transform: scale(1.2); background: var(--surface-2); }
+.menu .react-picker button.on { background: var(--accent-soft); }
+.reactions { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+.reaction { display: inline-flex; align-items: center; gap: 3px; padding: 1px 7px; border-radius: var(--r-pill); border: 1px solid var(--border); background: var(--surface-1); color: var(--text-2); font: inherit; font-size: 0.85rem; line-height: 1.5; cursor: pointer; box-shadow: var(--shadow-1); }
+.reaction b { font-size: 0.74rem; font-weight: 600; }
+.reaction.mine { border-color: var(--accent-text); background: var(--accent-soft); color: var(--accent-text); }
+.reaction:disabled { cursor: default; }
+.reaction:not(:disabled):hover { filter: brightness(0.97); }
+
+/* Jump target from search / pinned banner */
+.msg-row.hl .bubble, .msg-row.hl .sticker { animation: jump-hl 2.4s var(--ease); }
+@keyframes jump-hl { 0%, 60% { box-shadow: 0 0 0 3px var(--brand-to); } 100% { box-shadow: 0 0 0 0 transparent; } }
+.notice { color: var(--muted); font-size: 0.85rem; text-align: center; }
+@media (prefers-reduced-motion: reduce) { .msg-row.hl .bubble, .msg-row.hl .sticker { animation: none; outline: 3px solid var(--brand-to); } .menu .react-picker button { transition: none; } }

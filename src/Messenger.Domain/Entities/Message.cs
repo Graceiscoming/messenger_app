@@ -4,6 +4,9 @@ namespace Messenger.Domain.Entities;
 
 public sealed class Message
 {
+    // EF Core maps the Reactions navigation through this backing field (convention: _reactions).
+    private readonly List<MessageReaction> _reactions = new();
+
     private Message() { }
 
     public long Id { get; private set; }
@@ -21,6 +24,9 @@ public sealed class Message
     public User? Sender { get; private set; }
     public Sticker? Sticker { get; private set; }
     public Message? ReplyTo { get; private set; }
+
+    /// <summary>Repositories must load it for history/search reads (not needed for conversation last-message previews).</summary>
+    public IReadOnlyCollection<MessageReaction> Reactions => _reactions;
 
     public bool IsUnsent => UnsentAt is not null;
 
@@ -59,6 +65,28 @@ public sealed class Message
         AttachmentId = null;
         StickerId = null;
         Sticker = null;
+        _reactions.Clear();
+    }
+
+    /// <summary>Adds the user's reaction or replaces their previous emoji. Returns false if nothing changed.</summary>
+    public bool SetReaction(Guid userId, string emoji, DateTime now)
+    {
+        var existing = _reactions.FirstOrDefault(r => r.UserId == userId);
+        if (existing is null)
+        {
+            _reactions.Add(new MessageReaction(Id, userId, emoji, now));
+            return true;
+        }
+        if (existing.Emoji == emoji) return false;
+        existing.Change(emoji, now);
+        return true;
+    }
+
+    /// <summary>Removes the user's reaction. Returns false if they had none.</summary>
+    public bool RemoveReaction(Guid userId)
+    {
+        var existing = _reactions.FirstOrDefault(r => r.UserId == userId);
+        return existing is not null && _reactions.Remove(existing);
     }
 
     public void AttachNavigation(User? sender, Sticker? sticker, Message? replyTo)

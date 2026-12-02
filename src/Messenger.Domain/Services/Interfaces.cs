@@ -51,6 +51,10 @@ public interface IConversationService
     Task LeaveAsync(Guid me, Guid id, CancellationToken ct = default);
     Task SetRoleAsync(Guid me, Guid id, Guid target, MemberRole role, CancellationToken ct = default);
     Task MarkReadAsync(Guid me, Guid id, long messageId, CancellationToken ct = default);
+    /// <summary>Pins one message (replaces any previous pin). Group: Owner/Admin only; Direct: either member while writable.</summary>
+    Task<ConversationDto> PinAsync(Guid me, Guid id, long messageId, CancellationToken ct = default);
+    /// <summary>Clears the pin (same permission as PinAsync; no-op if nothing is pinned).</summary>
+    Task<ConversationDto> UnpinAsync(Guid me, Guid id, CancellationToken ct = default);
     /// <summary>Conversations the user is an active member of (hub joins conv:{id} groups on connect).</summary>
     Task<IReadOnlyList<Guid>> ListConversationIdsAsync(Guid me, CancellationToken ct = default);
     /// <summary>Active membership check (hub: Typing / JoinConversation).</summary>
@@ -63,6 +67,12 @@ public interface IMessageService
     /// <summary>Newest first. limit &lt;= 0 means the configured PageSize (max 100).</summary>
     Task<IReadOnlyList<MessageDto>> GetHistoryAsync(Guid me, Guid conversationId, long? beforeId, int limit, CancellationToken ct = default);
     Task UnsendAsync(Guid me, long messageId, CancellationToken ct = default);
+    /// <summary>Case-insensitive text search in one room (Text content and Image captions), newest first, max 50.</summary>
+    Task<IReadOnlyList<MessageDto>> SearchAsync(Guid me, Guid conversationId, string query, CancellationToken ct = default);
+    /// <summary>Adds or replaces the caller's reaction (one per user per message). Returns the message's reactions.</summary>
+    Task<IReadOnlyList<ReactionDto>> SetReactionAsync(Guid me, long messageId, string emoji, CancellationToken ct = default);
+    /// <summary>Removes the caller's reaction (no-op if none). Returns the message's reactions.</summary>
+    Task<IReadOnlyList<ReactionDto>> RemoveReactionAsync(Guid me, long messageId, CancellationToken ct = default);
     Task<IReadOnlyList<StickerPackDto>> ListStickersAsync(CancellationToken ct = default);
 }
 

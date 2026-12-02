@@ -72,4 +72,6 @@ public interface IRealtimeNotifier
     Task NotifyMembershipChanged(Guid conversationId, IReadOnlyCollection<Guid> addedUserIds, IReadOnlyCollection<Guid> removedUserIds, CancellationToken ct = default);
     /// <summary>-> MessageRead { conversationId, userId, messageId } to the conversation group.</summary>
     Task NotifyRead(Guid conversationId, Guid userId, long messageId, CancellationToken ct = default);
+    /// <summary>-> ReactionChanged { conversationId, messageId, reactions } to the conversation group.</summary>
+    Task NotifyReactionChanged(Guid conversationId, long messageId, IReadOnlyList<ReactionDto> reactions, CancellationToken ct = default);
 }

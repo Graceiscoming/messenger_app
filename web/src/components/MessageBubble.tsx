@@ -1,10 +1,10 @@
-import { UNSEND_WINDOW_HOURS } from '../constants'
+import { REACTIONS, UNSEND_WINDOW_HOURS } from '../constants'
 import { useT } from '../i18n'
 import type { MessageDto } from '../types/api'
 import { formatTime, parseDate } from '../utils/format'
 import Avatar from './Avatar'
 import AuthedImage from './AuthedImage'
-import { MoreIcon, ReplyIcon } from './icons'
+import { MoreIcon, PinIcon, ReplyIcon } from './icons'
 
 interface Props {
   msg: MessageDto
@@ -18,9 +18,20 @@ interface Props {
   /** Read receipt label ("Read" / "Read N") or null. Only passed for own messages. */
   readLabel: string | null
   menuOpen: boolean
+  meId: string
+  /** The room is writable for me (reactions follow the same rule as sending). */
+  canReact: boolean
+  /** I may pin/unpin in this room (group: owner/admin). */
+  canPin: boolean
+  pinned: boolean
+  /** Briefly highlighted after jumping to it from search or the pinned banner. */
+  highlighted: boolean
   onToggleMenu: () => void
   onReply: () => void
   onUnsend: () => void
+  /** Toggle: the same emoji again removes my reaction, another emoji replaces it. */
+  onReact: (emoji: string) => void
+  onTogglePin: () => void
   onImageClick: (src: string) => void
   onMediaLoad: () => void
 }
@@ -43,8 +54,8 @@ function ReplyQuote({ msg }: { msg: MessageDto }) {
 }
 
 export default function MessageBubble({
-  msg, mine, isGroup, groupedPrev, groupedNext, animate, readLabel, menuOpen,
-  onToggleMenu, onReply, onUnsend, onImageClick, onMediaLoad,
+  msg, mine, isGroup, groupedPrev, groupedNext, animate, readLabel, menuOpen, meId, canReact, canPin, pinned, highlighted,
+  onToggleMenu, onReply, onUnsend, onReact, onTogglePin, onImageClick, onMediaLoad,
 }: Props) {
   const { t } = useT()
   if (msg.type === 'System') {
@@ -68,7 +79,10 @@ export default function MessageBubble({
     </div>
   )
 
-  const cls = ['msg-row', mine ? 'mine' : 'theirs', groupedPrev && 'gp', groupedNext && 'gn', animate && 'anim'].filter(Boolean).join(' ')
+  const cls = ['msg-row', mine ? 'mine' : 'theirs', groupedPrev && 'gp', groupedNext && 'gn', animate && 'anim', highlighted && 'hl']
+    .filter(Boolean).join(' ')
+  const reactions = msg.isUnsent ? [] : (msg.reactions ?? [])
+  const myReaction = reactions.find((r) => r.userIds.includes(meId))?.emoji
 
   // The ⋯ menu sits on the outer side of the bubble (left of own messages, right of others'),
   // and its popup opens away from the bubble so it never covers the message.
@@ -77,7 +91,15 @@ export default function MessageBubble({
       <button className="icon-btn" aria-label={t('msg.menu')} onClick={(e) => { e.stopPropagation(); onToggleMenu() }}><MoreIcon /></button>
       {menuOpen && (
         <div className={`menu ${mine ? '' : 'left'}`}>
+          {canReact && (
+            <div className="react-picker" role="group" aria-label={t('msg.react')}>
+              {REACTIONS.map((e) => (
+                <button key={e} className={e === myReaction ? 'on' : ''} aria-pressed={e === myReaction} onClick={() => onReact(e)}>{e}</button>
+              ))}
+            </div>
+          )}
           <button onClick={onReply}><ReplyIcon /> {t('msg.reply')}</button>
+          {canPin && <button onClick={onTogglePin}><PinIcon /> {pinned ? t('msg.unpin') : t('msg.pin')}</button>}
           {unsendable && <button className="danger" onClick={onUnsend}>{t('msg.unsend')}</button>}
         </div>
       )}
@@ -98,6 +120,17 @@ export default function MessageBubble({
           {!mine && !groupedNext && <MetaBlock readLabel={null} time={time} />}
           {!mine && menu}
         </div>
+        {reactions.length > 0 && (
+          <div className="reactions">
+            {reactions.map((r) => (
+              <button key={r.emoji} type="button" className={`reaction${r.userIds.includes(meId) ? ' mine' : ''}`}
+                disabled={!canReact} onClick={() => onReact(r.emoji)}
+                aria-label={t('msg.reactionBy', { emoji: r.emoji, n: r.userIds.length })}>
+                <span>{r.emoji}</span>{r.userIds.length > 1 && <b>{r.userIds.length}</b>}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   )

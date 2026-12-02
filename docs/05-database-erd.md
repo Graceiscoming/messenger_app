@@ -14,6 +14,9 @@ erDiagram
     MESSAGES }o--o| ATTACHMENTS : has
     MESSAGES }o--o| STICKERS : uses
     MESSAGES }o--o| MESSAGES : "reply_to"
+    MESSAGES ||--o{ MESSAGE_REACTIONS : has
+    USERS ||--o{ MESSAGE_REACTIONS : reacts
+    CONVERSATIONS }o--o| MESSAGES : "pinned_message"
     STICKER_PACKS ||--|{ STICKERS : contains
     USERS ||--o{ ATTACHMENTS : uploads
 
@@ -59,6 +62,15 @@ erDiagram
         timestamptz created_at
         bigint last_message_id
         timestamptz last_message_at
+        bigint pinned_message_id FK "nullable, ON DELETE SET NULL"
+        uuid pinned_by_id FK "nullable"
+        timestamptz pinned_at
+    }
+    MESSAGE_REACTIONS {
+        bigint message_id PK,FK
+        uuid user_id PK,FK
+        varchar emoji "max 16"
+        timestamptz created_at
     }
     CONVERSATION_MEMBERS {
         uuid conversation_id PK,FK
@@ -115,6 +127,8 @@ erDiagram
 | conversation_members | index `(user_id)` | ดึงห้องของผู้ใช้ |
 | messages | index `(conversation_id, id DESC)` | cursor pagination ประวัติแชท |
 | messages | `CHECK (type <> 0 OR content IS NOT NULL)` | ข้อความ text ต้องมีเนื้อหา |
+| message_reactions | `PRIMARY KEY (message_id, user_id)`; FK ทั้งสอง `ON DELETE CASCADE` | 1 คน 1 reaction ต่อข้อความ (BR-12) |
+| conversations | FK `pinned_message_id → messages ON DELETE SET NULL` | ห้องละ 1 ข้อความที่ปักหมุด (BR-13) |
 | refresh_tokens | index `(user_id)`, `UNIQUE (token_hash)` | |
 
 ## Query ที่สำคัญ

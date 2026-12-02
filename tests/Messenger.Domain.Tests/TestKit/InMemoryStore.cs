@@ -129,7 +129,9 @@ internal sealed class ConversationRepo(InMemoryStore s) : IConversationRepositor
         var last = msgs.OrderByDescending(m => m.Id).FirstOrDefault();
         if (last is not null) s.Hydrate(last);
         var unread = msgs.Count(m => m.Id > (member.LastReadMessageId ?? 0) && m.SenderId != userId && !m.IsUnsent);
-        return new ConversationSummary(c, last, unread);
+        var pinned = c.PinnedMessageId is { } pid ? msgs.FirstOrDefault(m => m.Id == pid) : null;
+        if (pinned is not null) s.Hydrate(pinned);
+        return new ConversationSummary(c, last, unread, pinned);
     }
 
     public Task<IReadOnlyList<ConversationSummary>> ListForUserAsync(Guid userId, CancellationToken ct = default)
@@ -168,6 +170,15 @@ internal sealed class MessageRepo(InMemoryStore s) : IMessageRepository
     }
     public Task<IReadOnlyList<Guid>> ListConversationIdsByAttachmentAsync(Guid attachmentId, CancellationToken ct = default)
         => Task.FromResult<IReadOnlyList<Guid>>(s.Messages.Where(m => m.AttachmentId == attachmentId).Select(m => m.ConversationId).Distinct().ToList());
+    public Task<IReadOnlyList<Message>> SearchAsync(Guid convId, string text, int limit, CancellationToken ct = default)
+    {
+        var found = s.Messages.Where(m => m.ConversationId == convId && !m.IsUnsent
+                && m.Type is Domain.Enums.MessageType.Text or Domain.Enums.MessageType.Image
+                && m.Content != null && m.Content.Contains(text, StringComparison.OrdinalIgnoreCase))
+            .OrderByDescending(m => m.Id).Take(limit).ToList();
+        found.ForEach(s.Hydrate);
+        return Task.FromResult<IReadOnlyList<Message>>(found);
+    }
 }
 
 internal sealed class AttachmentRepo(InMemoryStore s) : IAttachmentRepository

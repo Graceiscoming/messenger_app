@@ -11,7 +11,7 @@ import { clearTyping, setTyping } from '../store/typing'
 import { notifyIncoming } from '../utils/notify'
 import type {
   ConversationDto, FriendRemovedEvent, FriendshipDto, MessageDto, MessageReadEvent, MessageUnsentEvent,
-  PresenceChangedEvent, UserTypingEvent,
+  PresenceChangedEvent, ReactionChangedEvent, UserTypingEvent,
 } from '../types/api'
 
 /**
@@ -45,11 +45,15 @@ export function useRealtime(meId: string) {
     })
 
     hub.on('MessageUnsent', ({ conversationId, messageId }: MessageUnsentEvent) => {
-      patchMessage(qc, conversationId, messageId, { isUnsent: true, content: null, attachmentUrl: null, sticker: null })
+      patchMessage(qc, conversationId, messageId, { isUnsent: true, content: null, attachmentUrl: null, sticker: null, reactions: [] })
       patchConversation(qc, conversationId, (c) =>
         c.lastMessage?.id === messageId
           ? { ...c, lastMessage: { ...c.lastMessage, isUnsent: true, content: null, attachmentUrl: null, sticker: null } }
           : c)
+    })
+
+    hub.on('ReactionChanged', ({ conversationId, messageId, reactions }: ReactionChangedEvent) => {
+      patchMessage(qc, conversationId, messageId, { reactions })
     })
 
     hub.on('MessageRead', ({ conversationId, userId, messageId }: MessageReadEvent) => {

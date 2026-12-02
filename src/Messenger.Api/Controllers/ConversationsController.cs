@@ -75,6 +75,18 @@ public sealed class ConversationsController(IConversationService conversations, 
         Guid id, [FromQuery] long? beforeId, [FromQuery] int limit = 30, CancellationToken ct = default)
         => Ok(await messages.GetHistoryAsync(CurrentUserId, id, beforeId, limit, ct));
 
+    [HttpGet("{id:guid}/messages/search")]
+    public async Task<ActionResult<IReadOnlyList<MessageDto>>> Search(Guid id, [FromQuery] string? q, CancellationToken ct)
+        => Ok(await messages.SearchAsync(CurrentUserId, id, q ?? "", ct));
+
+    [HttpPut("{id:guid}/pin")]
+    public async Task<ActionResult<ConversationDto>> Pin(Guid id, PinMessageDto dto, CancellationToken ct)
+        => Ok(await conversations.PinAsync(CurrentUserId, id, dto.MessageId, ct));
+
+    [HttpDelete("{id:guid}/pin")]
+    public async Task<ActionResult<ConversationDto>> Unpin(Guid id, CancellationToken ct)
+        => Ok(await conversations.UnpinAsync(CurrentUserId, id, ct));
+
     [HttpPost("{id:guid}/messages")]
     [ProducesResponseType<MessageDto>(StatusCodes.Status201Created)]
     public async Task<IActionResult> Send(Guid id, SendMessageDto dto, CancellationToken ct)

@@ -20,16 +20,24 @@ public sealed record StickerDto(int Id, string Code, string ImageUrl);
 public sealed record StickerPackDto(int Id, string Name, string? ThumbnailUrl, IReadOnlyList<StickerDto> Stickers);
 /// <summary>Preview of the replied-to message. Content is null when that message was unsent.</summary>
 public sealed record ReplyPreviewDto(long Id, Guid SenderId, string SenderDisplayName, MessageType Type, string? Content, bool IsUnsent);
+/// <summary>One emoji on a message and who used it (viewer-independent so it can be broadcast as-is).</summary>
+public sealed record ReactionDto(string Emoji, IReadOnlyList<Guid> UserIds);
+/// <summary>Reactions is empty for unsent messages and for conversation last-message previews.</summary>
 public sealed record MessageDto(
     long Id, Guid ConversationId, UserDto Sender, MessageType Type,
     string? Content, string? AttachmentUrl, StickerDto? Sticker, ReplyPreviewDto? ReplyTo,
-    DateTime CreatedAt, bool IsUnsent);
+    DateTime CreatedAt, bool IsUnsent, IReadOnlyList<ReactionDto> Reactions);
+public sealed record SetReactionDto(string Emoji);
 
 // ---- Conversations ----
 public sealed record ConversationMemberDto(UserDto User, MemberRole Role, long? LastReadMessageId);
 public sealed record ConversationDto(
     Guid Id, ConversationType Type, string? Name, string? AvatarUrl,
-    IReadOnlyList<ConversationMemberDto> Members, MessageDto? LastMessage, int UnreadCount, bool IsReadOnly);
+    IReadOnlyList<ConversationMemberDto> Members, MessageDto? LastMessage, int UnreadCount, bool IsReadOnly,
+    PinnedMessageDto? PinnedMessage);
+/// <summary>PinnedBy is null when the user who pinned is no longer known (e.g. account removed).</summary>
+public sealed record PinnedMessageDto(MessageDto Message, UserDto? PinnedBy, DateTime PinnedAt);
+public sealed record PinMessageDto(long MessageId);
 public sealed record CreateGroupDto(string Name, IReadOnlyList<Guid> MemberIds);
 public sealed record UpdateGroupDto(string? Name);
 public sealed record ReadReceiptDto(Guid ConversationId, Guid UserId, long MessageId);

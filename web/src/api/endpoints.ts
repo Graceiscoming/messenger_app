@@ -1,6 +1,6 @@
 import type {
   AuthResultDto, ConversationDto, FriendDto, FriendRequestsDto, FriendshipDto, MessageDto, SendMessageDto,
-  StickerPackDto, AttachmentDto, UserDto, MemberRole,
+  StickerPackDto, AttachmentDto, UserDto, MemberRole, ReactionDto,
 } from '../types/api'
 import { request } from './client'
 import { PAGE_SIZE } from '../constants'
@@ -58,6 +58,8 @@ export const conversationsApi = {
     json<void>('PUT', `/conversations/${id}/members/${userId}/role`, { role }),
   leave: (id: string) => json<void>('POST', `/conversations/${id}/leave`),
   markRead: (id: string, messageId: number) => json<void>('POST', `/conversations/${id}/read`, { messageId }),
+  pin: async (id: string, messageId: number) => norm(await json<ConversationDto>('PUT', `/conversations/${id}/pin`, { messageId })),
+  unpin: async (id: string) => norm(await json<ConversationDto>('DELETE', `/conversations/${id}/pin`)),
 }
 
 export const messagesApi = {
@@ -65,6 +67,9 @@ export const messagesApi = {
     request<MessageDto[]>('GET', `/conversations/${convId}/messages`, { query: { beforeId, limit: PAGE_SIZE } }),
   send: (convId: string, b: SendMessageDto) => json<MessageDto>('POST', `/conversations/${convId}/messages`, b),
   unsend: (id: number) => json<void>('DELETE', `/messages/${id}`),
+  search: (convId: string, q: string) => request<MessageDto[]>('GET', `/conversations/${convId}/messages/search`, { query: { q } }),
+  react: (id: number, emoji: string) => json<ReactionDto[]>('PUT', `/messages/${id}/reaction`, { emoji }),
+  unreact: (id: number) => json<ReactionDto[]>('DELETE', `/messages/${id}/reaction`),
 }
 
 export const filesApi = {

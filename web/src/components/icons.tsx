@@ -32,6 +32,7 @@ export const MoreIcon = make(<><circle cx="5" cy="12" r="1.2" /><circle cx="12" 
 export const SearchIcon = make(<><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></>)
 export const PlusIcon = make(<path d="M12 5v14M5 12h14" />)
 export const ReplyIcon = make(<><path d="M9 14 4 9l5-5" /><path d="M4 9h10a6 6 0 0 1 6 6v3" /></>)
+export const PinIcon = make(<path d="M12 17v5M9 3h6l-1 6 4 4H6l4-4-1-6Z" />)
 export const LogoutIcon = make(<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />)
 export const UserIcon = make(<><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></>)
 export const LockIcon = make(<><rect x="4" y="11" width="16" height="10" rx="2.5" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></>)

@@ -15,6 +15,7 @@ public sealed class MessengerDbContext(DbContextOptions<MessengerDbContext> opti
     public DbSet<Conversation> Conversations => Set<Conversation>();
     public DbSet<ConversationMember> ConversationMembers => Set<ConversationMember>();
     public DbSet<Message> Messages => Set<Message>();
+    public DbSet<MessageReaction> MessageReactions => Set<MessageReaction>();
     public DbSet<Attachment> Attachments => Set<Attachment>();
     public DbSet<StickerPack> StickerPacks => Set<StickerPack>();
     public DbSet<Sticker> Stickers => Set<Sticker>();

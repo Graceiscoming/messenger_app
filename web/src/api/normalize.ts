@@ -8,5 +8,6 @@ export function normalizeConversation(raw: ConversationDto): ConversationDto {
     unreadCount: raw.unreadCount ?? 0,
     lastMessage: raw.lastMessage ?? null,
     isReadOnly: raw.isReadOnly ?? false,
+    pinnedMessage: raw.pinnedMessage ?? null,
   }
 }

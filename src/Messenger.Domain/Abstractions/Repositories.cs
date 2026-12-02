@@ -4,9 +4,11 @@ namespace Messenger.Domain.Abstractions;
 
 /// <summary>
 /// Read model for one conversation as seen by one user (single-query projection in Data).
-/// Conversation.Members must be loaded with each member's User; LastMessage with Sender and Sticker.
+/// Conversation.Members must be loaded with each member's User; LastMessage and PinnedMessage with Sender and Sticker
+/// (reactions not required). PinnedMessage is the message Conversation.PinnedMessageId points to, or null.
 /// </summary>
-public sealed record ConversationSummary(Conversation Conversation, Message? LastMessage, int UnreadCount);
+public sealed record ConversationSummary(Conversation Conversation, Message? LastMessage, int UnreadCount,
+    Message? PinnedMessage = null);
 
 public interface IUnitOfWork
 {
@@ -79,10 +81,16 @@ public interface IConversationRepository
 public interface IMessageRepository
 {
     Task AddAsync(Message message, CancellationToken ct = default);
-    /// <summary>Tracked; Sender, Sticker, ReplyTo and ReplyTo.Sender loaded.</summary>
+    /// <summary>Tracked; Sender, Sticker, ReplyTo, ReplyTo.Sender and Reactions loaded.</summary>
     Task<Message?> FindByIdAsync(long id, CancellationToken ct = default);
     /// <summary>Newest first (Id desc), Id &lt; beforeId when given. Same includes as FindByIdAsync.</summary>
     Task<IReadOnlyList<Message>> GetPageAsync(Guid conversationId, long? beforeId, int limit, CancellationToken ct = default);
+    /// <summary>
+    /// Text and Image messages of the conversation that are not unsent and whose Content contains
+    /// <paramref name="text"/> case-insensitively (literal match: % and _ are not wildcards).
+    /// Newest first, at most <paramref name="limit"/>. Same includes as FindByIdAsync.
+    /// </summary>
+    Task<IReadOnlyList<Message>> SearchAsync(Guid conversationId, string text, int limit, CancellationToken ct = default);
     /// <summary>Conversations containing a (not unsent) message that references the attachment.</summary>
     Task<IReadOnlyList<Guid>> ListConversationIdsByAttachmentAsync(Guid attachmentId, CancellationToken ct = default);
 }

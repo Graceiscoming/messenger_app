@@ -22,6 +22,7 @@ public static class HubEvents
     public const string FriendRemoved = "FriendRemoved";
     public const string PresenceChanged = "PresenceChanged";
     public const string UserTyping = "UserTyping";
+    public const string ReactionChanged = "ReactionChanged";
 }
 
 public sealed class SignalRNotifier(IHubContext<ChatHub> hub, PresenceTracker presence) : IRealtimeNotifier
@@ -65,4 +66,9 @@ public sealed class SignalRNotifier(IHubContext<ChatHub> hub, PresenceTracker pr
     public Task NotifyRead(Guid conversationId, Guid userId, long messageId, CancellationToken ct = default)
         => hub.Clients.Group(HubGroups.Conversation(conversationId))
             .SendAsync(HubEvents.MessageRead, new { conversationId, userId, messageId }, ct);
+
+    public Task NotifyReactionChanged(Guid conversationId, long messageId, IReadOnlyList<ReactionDto> reactions,
+        CancellationToken ct = default)
+        => hub.Clients.Group(HubGroups.Conversation(conversationId))
+            .SendAsync(HubEvents.ReactionChanged, new { conversationId, messageId, reactions }, ct);
 }

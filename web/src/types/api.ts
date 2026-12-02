@@ -66,6 +66,12 @@ export interface ReplyDto {
   isUnsent: boolean
 }
 
+/** One emoji on a message and who used it (oldest first). */
+export interface ReactionDto {
+  emoji: string
+  userIds: string[]
+}
+
 export interface MessageDto {
   id: number
   conversationId: string
@@ -77,6 +83,14 @@ export interface MessageDto {
   replyTo: ReplyDto | null
   createdAt: string
   isUnsent: boolean
+  /** Empty for unsent messages and for conversation lastMessage previews. */
+  reactions: ReactionDto[]
+}
+
+export interface PinnedMessageDto {
+  message: MessageDto
+  pinnedBy: UserDto | null
+  pinnedAt: string
 }
 
 export interface ConversationDto {
@@ -88,6 +102,7 @@ export interface ConversationDto {
   lastMessage: MessageDto | null
   unreadCount: number
   isReadOnly: boolean
+  pinnedMessage: PinnedMessageDto | null
 }
 
 export interface SendMessageDto {
@@ -119,3 +134,4 @@ export interface MessageReadEvent { conversationId: string; userId: string; mess
 export interface FriendRemovedEvent { userId: string }
 export interface PresenceChangedEvent { userId: string; isOnline: boolean }
 export interface UserTypingEvent { conversationId: string; userId: string }
+export interface ReactionChangedEvent { conversationId: string; messageId: number; reactions: ReactionDto[] }
