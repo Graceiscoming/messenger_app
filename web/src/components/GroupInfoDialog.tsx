@@ -13,6 +13,7 @@ import type { ConversationDto, MemberRole } from '../types/api'
 import Avatar from './Avatar'
 import Modal from './Modal'
 import { ListSkeleton } from './Skeletons'
+import { useNames } from '../store/nicknames'
 
 const ROLE_KEY: Record<MemberRole, TKey> = { Owner: 'group.role.owner', Admin: 'group.role.admin', Member: 'group.role.member' }
 
@@ -24,6 +25,7 @@ export default function GroupInfoDialog({ conversationId, onClose }: { conversat
   const { data: conv } = useConversation(conversationId)
   const { data: friends } = useFriends()
   const openProfile = useOpenProfile()
+  const nameFor = useNames()
   const [name, setName] = useState<string | null>(null)
   const [adding, setAdding] = useState(false)
   const [picked, setPicked] = useState<Set<string>>(new Set())
@@ -121,12 +123,12 @@ export default function GroupInfoDialog({ conversationId, onClose }: { conversat
           const canRemove = canManage && !self && m.role !== 'Owner' && (isOwner || m.role === 'Member')
           return (
             <li key={m.user.id} className="list-item static">
-              <button type="button" className="avatar-btn" aria-label={t('userProfile.open', { name: m.user.displayName })}
+              <button type="button" className="avatar-btn" aria-label={t('userProfile.open', { name: nameFor(m.user) })}
                 onClick={() => { onClose(); openProfile(m.user) }}>
                 <Avatar url={m.user.avatarUrl} name={m.user.displayName} size={36} />
               </button>
               <div className="list-main">
-                <span className="list-title">{m.user.displayName}{self ? ` (${t('common.you')})` : ''}</span>
+                <span className="list-title">{nameFor(m.user)}{self ? ` (${t('common.you')})` : ''}</span>
                 <span className="list-sub">{t(ROLE_KEY[m.role])}</span>
               </div>
               <div className="row-actions">
@@ -138,7 +140,7 @@ export default function GroupInfoDialog({ conversationId, onClose }: { conversat
                 )}
                 {canRemove && (
                   <button className="btn small danger-outline" disabled={busy}
-                    onClick={() => window.confirm(t('group.confirmRemove', { name: m.user.displayName })) && void act(() => conversationsApi.removeMember(conversationId, m.user.id))}>
+                    onClick={() => window.confirm(t('group.confirmRemove', { name: nameFor(m.user) })) && void act(() => conversationsApi.removeMember(conversationId, m.user.id))}>
                     {t('group.removeMember')}
                   </button>
                 )}
@@ -160,7 +162,7 @@ export default function GroupInfoDialog({ conversationId, onClose }: { conversat
                     <input type="checkbox" checked={picked.has(f.user.id)}
                       onChange={() => setPicked((s) => { const n = new Set(s); if (n.has(f.user.id)) n.delete(f.user.id); else n.add(f.user.id); return n })} />
                     <Avatar url={f.user.avatarUrl} name={f.user.displayName} size={32} />
-                    <span className="list-title">{f.user.displayName}</span>
+                    <span className="list-title">{nameFor(f.user)}</span>
                   </label>
                 </li>
               ))}

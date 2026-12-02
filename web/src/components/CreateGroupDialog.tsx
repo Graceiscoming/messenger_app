@@ -8,9 +8,11 @@ import { useT } from '../i18n'
 import Avatar from './Avatar'
 import Modal from './Modal'
 import { ListSkeleton } from './Skeletons'
+import { useNames } from '../store/nicknames'
 
 export default function CreateGroupDialog({ onClose }: { onClose: () => void }) {
   const { t } = useT()
+  const nameFor = useNames()
   const qc = useQueryClient()
   const navigate = useNavigate()
   const { data: friends, isLoading } = useFriends()
@@ -59,7 +61,7 @@ export default function CreateGroupDialog({ onClose }: { onClose: () => void }) 
             <label className="list-item static check">
               <input type="checkbox" checked={selected.has(f.user.id)} onChange={() => toggle(f.user.id)} />
               <Avatar url={f.user.avatarUrl} name={f.user.displayName} size={36} />
-              <span className="list-title">{f.user.displayName}</span>
+              <span className="list-title">{nameFor(f.user)}</span>
             </label>
           </li>
         ))}

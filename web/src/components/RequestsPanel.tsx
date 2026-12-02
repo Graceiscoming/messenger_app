@@ -8,9 +8,11 @@ import AddFriendSearch from './AddFriendSearch'
 import ProfileAvatar from './ProfileAvatar'
 import { UserPlusIcon } from './icons'
 import { EmptyState, ListSkeleton } from './Skeletons'
+import { useNames } from '../store/nicknames'
 
 export default function RequestsPanel() {
   const { t } = useT()
+  const name = useNames()
   const qc = useQueryClient()
   const { data, isLoading } = useRequests()
   const [error, setError] = useState<string | null>(null)
@@ -42,7 +44,7 @@ export default function RequestsPanel() {
               <li key={r.id} className="list-item static">
                 <ProfileAvatar user={r.requester} />
                 <div className="list-main">
-                  <span className="list-title">{r.requester.displayName}</span>
+                  <span className="list-title">{name(r.requester)}</span>
                   <span className="list-sub">@{r.requester.username}</span>
                 </div>
                 <div className="row-actions">
@@ -62,7 +64,7 @@ export default function RequestsPanel() {
               <li key={r.id} className="list-item static">
                 <ProfileAvatar user={r.addressee} />
                 <div className="list-main">
-                  <span className="list-title">{r.addressee.displayName}</span>
+                  <span className="list-title">{name(r.addressee)}</span>
                   <span className="list-sub">@{r.addressee.username} · {t('requests.waiting')}</span>
                 </div>
                 <button className="btn small" onClick={() => run(r.id, () => friendsApi.cancel(r.id))}>{t('requests.cancel')}</button>

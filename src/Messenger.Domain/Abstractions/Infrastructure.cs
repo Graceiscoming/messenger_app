@@ -74,4 +74,6 @@ public interface IRealtimeNotifier
     Task NotifyRead(Guid conversationId, Guid userId, long messageId, CancellationToken ct = default);
     /// <summary>-> ReactionChanged { conversationId, messageId, reactions } to the conversation group.</summary>
     Task NotifyReactionChanged(Guid conversationId, long messageId, IReadOnlyList<ReactionDto> reactions, CancellationToken ct = default);
+    /// <summary>-> NotesChanged { userId = authorId } to each recipient's personal group (clients refetch GET /notes).</summary>
+    Task NotifyNotesChanged(IEnumerable<Guid> recipientIds, Guid authorId, CancellationToken ct = default);
 }

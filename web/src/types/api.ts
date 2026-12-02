@@ -85,6 +85,30 @@ export interface MessageDto {
   isUnsent: boolean
   /** Empty for unsent messages and for conversation lastMessage previews. */
   reactions: ReactionDto[]
+  /** Set when this message replied to a note (text snapshot; the note's owner is the other member). */
+  noteReply?: NoteReplyDto | null
+}
+
+export interface NicknameDto {
+  userId: string
+  nickname: string
+}
+
+export interface NoteReplyDto {
+  content: string
+}
+
+/** Instagram-style note: up to 60 chars, visible to friends for 24 h. */
+export interface NoteDto {
+  id: string
+  user: UserDto
+  content: string
+  createdAt: string
+  expiresAt: string
+}
+
+export interface NotesChangedEvent {
+  userId: string
 }
 
 export interface PinnedMessageDto {

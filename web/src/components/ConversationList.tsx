@@ -6,11 +6,14 @@ import { useMe } from '../store/authContext'
 import { convAvatar, convTitle, formatListTime, messagePreview, otherMember } from '../utils/format'
 import Avatar from './Avatar'
 import { ChatIcon, SearchIcon } from './icons'
+import NotesBar from './NotesBar'
 import { EmptyState, ListSkeleton } from './Skeletons'
+import { useNames } from '../store/nicknames'
 
 export default function ConversationList() {
   const { t } = useT()
   const me = useMe()
+  useNames() // convTitle() reads nicknames: re-render when they change
   const { data, isLoading, isError } = useConversations()
   const { data: friends } = useFriends()
   const [q, setQ] = useState('')
@@ -25,6 +28,7 @@ export default function ConversationList() {
           <input placeholder={t('chats.search')} aria-label={t('chats.search')} value={q} onChange={(e) => setQ(e.target.value)} />
         </label>
       </div>
+      {!q && <NotesBar />}
       {isLoading && <ListSkeleton />}
       {isError && <p className="empty error">{t('chats.loadError')}</p>}
       {!isLoading && !isError && list.length === 0 && (

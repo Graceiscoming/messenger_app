@@ -10,32 +10,38 @@ public sealed class InMemoryStore : IUnitOfWork
     public List<RefreshToken> RefreshTokens { get; } = new();
     public List<Friendship> Friendships { get; } = new();
     public List<UserBlock> Blocks { get; } = new();
+    public List<UserNickname> Nicknames { get; } = new();
     public List<Conversation> Conversations { get; } = new();
     public List<Message> Messages { get; } = new();
     public List<Attachment> Attachments { get; } = new();
     public List<Sticker> Stickers { get; } = new();
+    public List<Note> Notes { get; } = new();
     public int SaveCount { get; private set; }
     private long _nextMessageId = 1;
 
     public IUserRepository UserRepo { get; }
     public IFriendshipRepository FriendshipRepo { get; }
     public IUserBlockRepository BlockRepo { get; }
+    public IUserNicknameRepository NicknameRepo { get; }
     public IConversationRepository ConversationRepo { get; }
     public IMessageRepository MessageRepo { get; }
     public IAttachmentRepository AttachmentRepo { get; }
     public IStickerRepository StickerRepo { get; }
     public IRefreshTokenRepository RefreshTokenRepo { get; }
+    public INoteRepository NoteRepo { get; }
 
     public InMemoryStore()
     {
         UserRepo = new UserRepo(this);
         FriendshipRepo = new FriendshipRepo(this);
         BlockRepo = new BlockRepo(this);
+        NicknameRepo = new NicknameRepo(this);
         ConversationRepo = new ConversationRepo(this);
         MessageRepo = new MessageRepo(this);
         AttachmentRepo = new AttachmentRepo(this);
         StickerRepo = new StickerRepo(this);
         RefreshTokenRepo = new RefreshTokenRepo(this);
+        NoteRepo = new NoteRepo(this);
     }
 
     public Task<int> SaveChangesAsync(CancellationToken ct = default) => Task.FromResult(++SaveCount);
@@ -91,6 +97,16 @@ internal sealed class FriendshipRepo(InMemoryStore s) : IFriendshipRepository
         => Task.FromResult<IReadOnlyList<Friendship>>(s.Friendships.Where(f => f.Involves(userId) && f.Status == Domain.Enums.FriendshipStatus.Pending).Select(f => H(f)!).ToList());
     public Task AddAsync(Friendship f, CancellationToken ct = default) { s.Friendships.Add(f); return Task.CompletedTask; }
     public void Remove(Friendship f) => s.Friendships.Remove(f);
+}
+
+internal sealed class NicknameRepo(InMemoryStore s) : IUserNicknameRepository
+{
+    public Task<UserNickname?> FindAsync(Guid owner, Guid target, CancellationToken ct = default)
+        => Task.FromResult(s.Nicknames.FirstOrDefault(n => n.OwnerId == owner && n.TargetId == target));
+    public Task<IReadOnlyList<UserNickname>> ListByOwnerAsync(Guid owner, CancellationToken ct = default)
+        => Task.FromResult<IReadOnlyList<UserNickname>>(s.Nicknames.Where(n => n.OwnerId == owner).ToList());
+    public Task AddAsync(UserNickname n, CancellationToken ct = default) { s.Nicknames.Add(n); return Task.CompletedTask; }
+    public void Remove(UserNickname n) => s.Nicknames.Remove(n);
 }
 
 internal sealed class BlockRepo(InMemoryStore s) : IUserBlockRepository
@@ -197,6 +213,20 @@ internal sealed class StickerRepo(InMemoryStore s) : IStickerRepository
 {
     public Task<IReadOnlyList<StickerPack>> ListPacksAsync(CancellationToken ct = default) => Task.FromResult<IReadOnlyList<StickerPack>>(new List<StickerPack>());
     public Task<Sticker?> FindByIdAsync(int id, CancellationToken ct = default) => Task.FromResult(s.Stickers.FirstOrDefault(x => x.Id == id));
+}
+
+internal sealed class NoteRepo(InMemoryStore s) : INoteRepository
+{
+    private Note Hydrate(Note n) { n.AttachUser(s.Users.First(u => u.Id == n.UserId)); return n; }
+    public Task<Note?> FindByIdAsync(Guid id, CancellationToken ct = default)
+        => Task.FromResult(s.Notes.Where(n => n.Id == id).Select(Hydrate).FirstOrDefault());
+    public Task<IReadOnlyList<Note>> ListByUserAsync(Guid userId, CancellationToken ct = default)
+        => Task.FromResult<IReadOnlyList<Note>>(s.Notes.Where(n => n.UserId == userId).ToList());
+    public Task<IReadOnlyList<Note>> ListActiveByUsersAsync(IReadOnlyCollection<Guid> ids, DateTime now, CancellationToken ct = default)
+        => Task.FromResult<IReadOnlyList<Note>>(s.Notes.Where(n => ids.Contains(n.UserId) && n.ExpiresAt > now)
+            .OrderByDescending(n => n.CreatedAt).Select(Hydrate).ToList());
+    public Task AddAsync(Note note, CancellationToken ct = default) { s.Notes.Add(note); return Task.CompletedTask; }
+    public void Remove(Note note) => s.Notes.Remove(note);
 }
 
 internal sealed class RefreshTokenRepo(InMemoryStore s) : IRefreshTokenRepository

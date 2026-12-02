@@ -1,6 +1,6 @@
 import type {
   AuthResultDto, ConversationDto, FriendDto, FriendRequestsDto, FriendshipDto, MessageDto, SendMessageDto,
-  StickerPackDto, AttachmentDto, UserDto, MemberRole, ReactionDto,
+  StickerPackDto, AttachmentDto, UserDto, MemberRole, ReactionDto, NoteDto, NicknameDto,
 } from '../types/api'
 import { request } from './client'
 import { PAGE_SIZE } from '../constants'
@@ -27,6 +27,9 @@ export const usersApi = {
   search: (username: string) => request<UserDto[]>('GET', '/users/search', { query: { username } }),
   block: (id: string) => json<void>('POST', `/users/${id}/block`),
   unblock: (id: string) => json<void>('DELETE', `/users/${id}/block`),
+  nicknames: () => json<NicknameDto[]>('GET', '/users/nicknames'),
+  setNickname: (id: string, nickname: string) => json<NicknameDto>('PUT', `/users/${id}/nickname`, { nickname }),
+  clearNickname: (id: string) => json<void>('DELETE', `/users/${id}/nickname`),
 }
 
 export const friendsApi = {
@@ -70,6 +73,13 @@ export const messagesApi = {
   search: (convId: string, q: string) => request<MessageDto[]>('GET', `/conversations/${convId}/messages/search`, { query: { q } }),
   react: (id: number, emoji: string) => json<ReactionDto[]>('PUT', `/messages/${id}/reaction`, { emoji }),
   unreact: (id: number) => json<ReactionDto[]>('DELETE', `/messages/${id}/reaction`),
+}
+
+export const notesApi = {
+  list: () => json<NoteDto[]>('GET', '/notes'),
+  set: (content: string) => json<NoteDto>('PUT', '/notes/me', { content }),
+  remove: () => json<void>('DELETE', '/notes/me'),
+  reply: (noteId: string, content: string) => json<MessageDto>('POST', `/notes/${noteId}/replies`, { content }),
 }
 
 export const filesApi = {

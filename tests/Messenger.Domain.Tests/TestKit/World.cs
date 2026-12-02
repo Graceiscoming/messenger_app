@@ -83,11 +83,13 @@ public sealed class World
         s.AddSingleton(Db.UserRepo);
         s.AddSingleton(Db.FriendshipRepo);
         s.AddSingleton(Db.BlockRepo);
+        s.AddSingleton(Db.NicknameRepo);
         s.AddSingleton(Db.ConversationRepo);
         s.AddSingleton(Db.MessageRepo);
         s.AddSingleton(Db.AttachmentRepo);
         s.AddSingleton(Db.StickerRepo);
         s.AddSingleton(Db.RefreshTokenRepo);
+        s.AddSingleton(Db.NoteRepo);
         s.AddSingleton<IClock>(Clock);
         s.AddSingleton<IPasswordHasher, FakeHasher>();
         s.AddSingleton<ITokenService, FakeTokens>();
@@ -109,6 +111,7 @@ public sealed class World
     public IConversationService Conversations => Get<IConversationService>();
     public IMessageService Messages => Get<IMessageService>();
     public IFileStorageService Files => Get<IFileStorageService>();
+    public INoteService Notes => Get<INoteService>();
 
     public User AddUser(string username, string? displayName = null)
     {

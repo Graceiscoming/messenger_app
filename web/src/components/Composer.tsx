@@ -12,6 +12,7 @@ import { useSettings } from '../store/settings'
 import type { MessageDto, SendMessageDto } from '../types/api'
 import { CloseIcon, ImageIcon, SendIcon, SmileIcon } from './icons'
 import StickerPicker from './StickerPicker'
+import { useNames } from '../store/nicknames'
 
 interface Props {
   conversationId: string
@@ -25,6 +26,7 @@ interface Props {
 
 export default function Composer({ conversationId, disabled, reply, onClearReply, onForbidden, onSent }: Props) {
   const { t } = useT()
+  const name = useNames()
   const { enterToSend } = useSettings()
   const qc = useQueryClient()
   const [text, setText] = useState('')
@@ -118,7 +120,7 @@ export default function Composer({ conversationId, disabled, reply, onClearReply
       )}
       {reply && (
         <div className="reply-bar">
-          <span>{t('chat.replyTo')} <b>{reply.sender.displayName}</b>: {replyText}</span>
+          <span>{t('chat.replyTo')} <b>{name(reply.sender)}</b>: {replyText}</span>
           <button className="icon-btn" onClick={onClearReply} aria-label={t('chat.cancelReply')}><CloseIcon /></button>
         </div>
       )}

@@ -7,10 +7,12 @@ import { useT } from '../i18n'
 import type { UserDto } from '../types/api'
 import ProfileAvatar from './ProfileAvatar'
 import { SearchIcon } from './icons'
+import { useNames } from '../store/nicknames'
 
 /** Search users by username and send friend requests (shown at the top of the Requests tab). */
 export default function AddFriendSearch() {
   const { t } = useT()
+  const name = useNames()
   const qc = useQueryClient()
   const { data: friends } = useFriends()
   const { data: requests } = useRequests()
@@ -73,7 +75,7 @@ export default function AddFriendSearch() {
               <li key={u.id} className="list-item static">
                 <ProfileAvatar user={u} />
                 <div className="list-main">
-                  <span className="list-title">{u.displayName}</span>
+                  <span className="list-title">{name(u)}</span>
                   <span className="list-sub">@{u.username}</span>
                 </div>
                 {isFriend(u.id) ? <span className="muted">{t('friends.isFriend')}</span>

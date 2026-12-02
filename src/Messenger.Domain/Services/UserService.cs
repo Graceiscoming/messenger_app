@@ -10,6 +10,7 @@ internal sealed class UserService(
     IUserRepository users,
     IFriendshipRepository friendships,
     IUserBlockRepository blocks,
+    IUserNicknameRepository nicknames,
     IConversationRepository conversations,
     IAttachmentRepository attachments,
     IFileStorageService files,
@@ -94,6 +95,32 @@ internal sealed class UserService(
         if (block is null) return; // idempotent
         blocks.Remove(block);
         await uow.SaveChangesAsync(ct);
+    }
+
+    public async Task<IReadOnlyList<NicknameDto>> ListNicknamesAsync(Guid me, CancellationToken ct = default)
+        => (await nicknames.ListByOwnerAsync(me, ct)).Select(n => new NicknameDto(n.TargetId, n.Nickname)).ToList();
+
+    public async Task<NicknameDto?> SetNicknameAsync(Guid me, Guid target, string? nickname, CancellationToken ct = default)
+    {
+        if (me == target) throw new ValidationException("userId", "You cannot give yourself a nickname.");
+        var value = nickname?.Trim();
+        if (value is { Length: > UserNickname.MaxLength })
+            throw new ValidationException("nickname", $"A nickname must be at most {UserNickname.MaxLength} characters.");
+        if (await users.FindByIdAsync(target, ct) is null) throw new NotFoundException("User not found.");
+
+        var existing = await nicknames.FindAsync(me, target, ct);
+        if (string.IsNullOrEmpty(value))
+        {
+            if (existing is null) return null; // idempotent
+            nicknames.Remove(existing);
+            await uow.SaveChangesAsync(ct);
+            return null;
+        }
+
+        if (existing is null) await nicknames.AddAsync(UserNickname.Create(me, target, value, clock.UtcNow), ct);
+        else existing.Rename(value, clock.UtcNow);
+        await uow.SaveChangesAsync(ct);
+        return new NicknameDto(target, value);
     }
 
     public async Task MarkSeenAsync(Guid me, CancellationToken ct = default)

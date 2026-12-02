@@ -9,6 +9,7 @@ import {
 import { useT } from '../i18n'
 import { useMe } from '../store/authContext'
 import { useBlocked } from '../store/blocked'
+import { nicknameOf, setNickname, useNames } from '../store/nicknames'
 import type { UserDto } from '../types/api'
 import Avatar from './Avatar'
 import Modal from './Modal'
@@ -28,6 +29,8 @@ export default function UserProfileDialog({ user: initial, onClose }: { user: Us
   const blocked = useBlocked(me.id)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const name = useNames()
+  const [nickDraft, setNickDraft] = useState<string | null>(null) // null = not editing
 
   const friend = friends?.find((f) => f.user.id === initial.id)
   const user = friend?.user ?? initial // the friends list is kept fresh by SignalR
@@ -76,7 +79,7 @@ export default function UserProfileDialog({ user: initial, onClose }: { user: Us
   const cancel = (id: string) => run(async () => { await friendsApi.cancel(id); dropRequest(id) })
 
   const remove = () => {
-    if (!window.confirm(t('friends.confirmRemove', { name: user.displayName }))) return
+    if (!window.confirm(t('friends.confirmRemove', { name: name(user) }))) return
     void run(async () => {
       await friendsApi.remove(user.id)
       setFriends(qc, (l) => l.filter((x) => x.user.id !== user.id))
@@ -84,7 +87,7 @@ export default function UserProfileDialog({ user: initial, onClose }: { user: Us
   }
 
   const block = () => {
-    if (!window.confirm(t('friends.confirmBlock', { name: user.displayName }))) return
+    if (!window.confirm(t('friends.confirmBlock', { name: name(user) }))) return
     void run(async () => {
       await usersApi.block(user.id)
       blocked.add(user)
@@ -92,6 +95,15 @@ export default function UserProfileDialog({ user: initial, onClose }: { user: Us
       void qc.invalidateQueries({ queryKey: keys.requests })
     })
   }
+
+  const nickname = nicknameOf(initial.id)
+  const saveNickname = (value: string) => run(async () => {
+    const v = value.trim()
+    if (v) setNickname(user.id, (await usersApi.setNickname(user.id, v)).nickname)
+    else { await usersApi.clearNickname(user.id); setNickname(user.id, null) }
+    void qc.invalidateQueries({ queryKey: keys.nicknames })
+    setNickDraft(null)
+  })
 
   const unblock = () => run(async () => { await usersApi.unblock(user.id); blocked.remove(user.id) })
 
@@ -108,8 +120,28 @@ export default function UserProfileDialog({ user: initial, onClose }: { user: Us
         <div className="uprofile-avatar">
           <Avatar url={user.avatarUrl} name={user.displayName} size={96} online={friend?.isOnline} />
         </div>
-        <h3 className="uprofile-name">{user.displayName}</h3>
-        <p className="uprofile-handle">@{user.username}</p>
+        {nickDraft === null ? (<>
+          <h3 className="uprofile-name">{name(user)}</h3>
+          <p className="uprofile-handle">
+            {nickname && <>{t('nickname.realName', { name: user.displayName })} · </>}@{user.username}
+          </p>
+          <button type="button" className="link uprofile-nick-btn" onClick={() => setNickDraft(nickname ?? '')}>
+            {nickname ? t('nickname.edit') : t('nickname.set')}
+          </button>
+        </>) : (
+          <form className="uprofile-nick-form" onSubmit={(e) => { e.preventDefault(); void saveNickname(nickDraft) }}>
+            <input autoFocus value={nickDraft} maxLength={50} placeholder={t('nickname.placeholder', { name: user.displayName })}
+              aria-label={t('nickname.placeholder', { name: user.displayName })} onChange={(e) => setNickDraft(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setNickDraft(null) } }} />
+            <small className="muted">{t('nickname.hint')}</small>
+            <div className="uprofile-nick-actions">
+              {nickname && <button type="button" className="btn small danger-outline" disabled={busy} onClick={() => void saveNickname('')}>{t('nickname.remove')}</button>}
+              <span className="spacer" />
+              <button type="button" className="btn small" onClick={() => setNickDraft(null)}>{t('common.cancel')}</button>
+              <button className="btn small primary" disabled={busy || nickDraft.trim() === (nickname ?? '')}>{t('common.save')}</button>
+            </div>
+          </form>
+        )}
         {friend && (
           <span className={`uprofile-presence${friend.isOnline ? ' on' : ''}`}>
             {friend.isOnline ? t('common.online') : t('common.offline')}

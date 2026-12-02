@@ -17,6 +17,7 @@ import { useOpenProfile } from '../store/profileViewer'
 import { useTypingUsers } from '../store/typing'
 import type { MessageDto } from '../types/api'
 import { convAvatar, convTitle, formatDay, formatTime, otherMember, parseDate, sameDay } from '../utils/format'
+import { useNames } from '../store/nicknames'
 
 const GROUP_GAP_MS = 5 * 60_000
 const SEARCH_DEBOUNCE_MS = 300
@@ -55,6 +56,7 @@ function ChatRoomInner({ id }: { id: string }) {
   const msgs = useMessages(id)
   const typingIds = useTypingUsers(id)
   const openProfile = useOpenProfile()
+  const name = useNames()
 
   const [visible, setVisible] = useState(document.visibilityState === 'visible')
   const [menuFor, setMenuFor] = useState<number | null>(null)
@@ -232,7 +234,7 @@ function ChatRoomInner({ id }: { id: string }) {
     m.type === 'Sticker' ? t('preview.sticker') : m.type === 'Image' ? (m.content || t('preview.image')) : (m.content ?? '')
   const bars = (searchOpen ? 1 : 0) + (pinned ? 1 : 0)
   const typingNames = typingIds
-    .map((u) => c?.members.find((m) => m.user.id === u)?.user.displayName)
+    .map((u) => { const mu = c?.members.find((m) => m.user.id === u)?.user; return mu && name(mu) })
     .filter(Boolean) as string[]
 
   const readLabel = (m: MessageDto): string | null => {
@@ -289,7 +291,7 @@ function ChatRoomInner({ id }: { id: string }) {
                       <button type="button" onClick={() => { closeSearch(); void jumpTo(m.id) }}>
                         <Avatar url={m.sender.avatarUrl} name={m.sender.displayName} size={28} />
                         <span className="search-main">
-                          <span className="search-head"><b>{m.sender.displayName}</b><small>{formatDay(m.createdAt)} {formatTime(m.createdAt)}</small></span>
+                          <span className="search-head"><b>{name(m.sender)}</b><small>{formatDay(m.createdAt)} {formatTime(m.createdAt)}</small></span>
                           <span className="search-text"><Highlighted text={preview(m)} q={query} /></span>
                         </span>
                       </button>
@@ -304,8 +306,8 @@ function ChatRoomInner({ id }: { id: string }) {
               <button type="button" className="pin-main" onClick={() => void jumpTo(pinned.message.id)} aria-label={t('pin.jump')}>
                 <PinIcon />
                 <span className="pin-text">
-                  <small>{pinned.pinnedBy ? t('pin.by', { name: pinned.pinnedBy.displayName }) : t('pin.label')}</small>
-                  <span>{pinned.message.sender.displayName}: {preview(pinned.message)}</span>
+                  <small>{pinned.pinnedBy ? t('pin.by', { name: name(pinned.pinnedBy) }) : t('pin.label')}</small>
+                  <span>{name(pinned.message.sender)}: {preview(pinned.message)}</span>
                 </span>
               </button>
               {canPin && <button className="icon-btn" onClick={() => void togglePin(null)} aria-label={t('msg.unpin')} title={t('msg.unpin')}><CloseIcon /></button>}

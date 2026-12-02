@@ -251,6 +251,11 @@ namespace Messenger.Data.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
+                    b.Property<string>("NoteReplyContent")
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("note_reply_content");
+
                     b.Property<long?>("ReplyToMessageId")
                         .HasColumnType("bigint")
                         .HasColumnName("reply_to_message_id");
@@ -323,6 +328,42 @@ namespace Messenger.Data.Migrations
                         .HasDatabaseName("ix_message_reactions_user_id");
 
                     b.ToTable("message_reactions", (string)null);
+                });
+
+            modelBuilder.Entity("Messenger.Domain.Entities.Note", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("content");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_notes");
+
+                    b.HasIndex("ExpiresAt")
+                        .HasDatabaseName("ix_notes_expires_at");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_notes_user_id");
+
+                    b.ToTable("notes", (string)null);
                 });
 
             modelBuilder.Entity("Messenger.Domain.Entities.RefreshToken", b =>
@@ -1738,6 +1779,35 @@ namespace Messenger.Data.Migrations
                     b.ToTable("user_blocks", (string)null);
                 });
 
+            modelBuilder.Entity("Messenger.Domain.Entities.UserNickname", b =>
+                {
+                    b.Property<Guid>("OwnerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("owner_id");
+
+                    b.Property<Guid>("TargetId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("target_id");
+
+                    b.Property<string>("Nickname")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("nickname");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("OwnerId", "TargetId")
+                        .HasName("pk_user_nicknames");
+
+                    b.HasIndex("TargetId")
+                        .HasDatabaseName("ix_user_nicknames_target_id");
+
+                    b.ToTable("user_nicknames", (string)null);
+                });
+
             modelBuilder.Entity("Messenger.Domain.Entities.Attachment", b =>
                 {
                     b.HasOne("Messenger.Domain.Entities.User", null)
@@ -1873,6 +1943,18 @@ namespace Messenger.Data.Migrations
                         .HasConstraintName("fk_message_reactions_users_user_id");
                 });
 
+            modelBuilder.Entity("Messenger.Domain.Entities.Note", b =>
+                {
+                    b.HasOne("Messenger.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_notes_users_user_id");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Messenger.Domain.Entities.RefreshToken", b =>
                 {
                     b.HasOne("Messenger.Domain.Entities.User", null)
@@ -1917,6 +1999,23 @@ namespace Messenger.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_user_blocks_users_blocker_id");
+                });
+
+            modelBuilder.Entity("Messenger.Domain.Entities.UserNickname", b =>
+                {
+                    b.HasOne("Messenger.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("OwnerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_user_nicknames_users_owner_id");
+
+                    b.HasOne("Messenger.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("TargetId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_user_nicknames_users_target_id");
                 });
 
             modelBuilder.Entity("Messenger.Domain.Entities.Conversation", b =>

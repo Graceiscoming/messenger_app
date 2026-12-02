@@ -1,6 +1,7 @@
 import type { ConversationDto, MessageDto, UserDto } from '../types/api'
 import { localeOf, translate } from '../i18n'
 import { getSettings } from '../store/settings'
+import { nameOf } from '../store/nicknames'
 
 /** Server timestamps are UTC; add 'Z' if the serializer omitted the offset. */
 export function parseDate(s: string): Date {
@@ -41,7 +42,8 @@ export function otherMember(conv: ConversationDto, meId: string): UserDto | null
 
 export function convTitle(conv: ConversationDto, meId: string): string {
   if (conv.type === 'Group') return conv.name || translate('group.default')
-  return otherMember(conv, meId)?.displayName ?? translate('title.chat')
+  const other = otherMember(conv, meId)
+  return other ? nameOf(other) : translate('title.chat')
 }
 
 export function convAvatar(conv: ConversationDto, meId: string): string | null {

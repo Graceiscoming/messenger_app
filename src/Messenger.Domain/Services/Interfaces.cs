@@ -19,6 +19,11 @@ public interface IUserService
     Task<IReadOnlyList<UserDto>> SearchAsync(Guid me, string username, CancellationToken ct = default);
     Task BlockAsync(Guid me, Guid target, CancellationToken ct = default);
     Task UnblockAsync(Guid me, Guid target, CancellationToken ct = default);
+    /// <summary>Nicknames the caller has given other users (only the caller sees them).</summary>
+    Task<IReadOnlyList<NicknameDto>> ListNicknamesAsync(Guid me, CancellationToken ct = default);
+    /// <summary>Sets (1..50 chars, trimmed) or, when blank/null, clears the caller's nickname for another user.
+    /// Returns null when cleared.</summary>
+    Task<NicknameDto?> SetNicknameAsync(Guid me, Guid target, string? nickname, CancellationToken ct = default);
     /// <summary>Called by the hub on disconnect (sets LastSeenAt).</summary>
     Task MarkSeenAsync(Guid me, CancellationToken ct = default);
 }
@@ -74,6 +79,20 @@ public interface IMessageService
     /// <summary>Removes the caller's reaction (no-op if none). Returns the message's reactions.</summary>
     Task<IReadOnlyList<ReactionDto>> RemoveReactionAsync(Guid me, long messageId, CancellationToken ct = default);
     Task<IReadOnlyList<StickerPackDto>> ListStickersAsync(CancellationToken ct = default);
+    /// <summary>Sends a text message that quotes a note (same rules as SendAsync for a text message).</summary>
+    Task<MessageDto> SendNoteReplyAsync(Guid me, Guid conversationId, string? content, string noteContent, CancellationToken ct = default);
+}
+
+public interface INoteService
+{
+    /// <summary>The caller's own active note first, then friends' active notes (newest first); blocked users excluded.</summary>
+    Task<IReadOnlyList<NoteDto>> ListAsync(Guid me, CancellationToken ct = default);
+    /// <summary>Posts a note, replacing any previous one. 1..60 chars. Visible to friends for 24 h.</summary>
+    Task<NoteDto> SetAsync(Guid me, string? content, CancellationToken ct = default);
+    /// <summary>Removes the caller's note (no-op if there is none).</summary>
+    Task DeleteAsync(Guid me, CancellationToken ct = default);
+    /// <summary>Replies to a friend's active note: a text message in the direct chat quoting the note.</summary>
+    Task<MessageDto> ReplyAsync(Guid me, Guid noteId, string? content, CancellationToken ct = default);
 }
 
 public interface IFileStorageService

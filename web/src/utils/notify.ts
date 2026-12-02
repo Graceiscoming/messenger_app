@@ -3,6 +3,7 @@ import { translate } from '../i18n'
 import { isLocked } from '../store/appLock'
 import { getSettings } from '../store/settings'
 import { messagePreview } from './format'
+import { nameOf } from '../store/nicknames'
 
 let ctx: AudioContext | null = null
 
@@ -36,7 +37,7 @@ export function notifyIncoming(msg: MessageDto, meId: string) {
     try {
       // While the PIN lock is on, don't leak who wrote what on the lock screen / OS notification centre.
       if (isLocked(meId)) new Notification('KubChat', { body: translate('pin.notifyLocked'), tag: 'kubchat-locked' })
-      else new Notification(msg.sender.displayName, { body: messagePreview(msg, meId), tag: msg.conversationId })
+      else new Notification(nameOf(msg.sender), { body: messagePreview(msg, meId), tag: msg.conversationId })
     } catch { /* ignore */ }
   }
 }

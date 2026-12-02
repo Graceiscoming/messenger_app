@@ -1,10 +1,11 @@
 import { useInfiniteQuery, useQuery, type InfiniteData, type QueryClient } from '@tanstack/react-query'
-import { conversationsApi, filesApi, friendsApi, messagesApi } from '../api/endpoints'
+import { conversationsApi, filesApi, friendsApi, messagesApi, notesApi, usersApi } from '../api/endpoints'
 import { PAGE_SIZE } from '../constants'
 import type {
   ConversationDto, FriendDto, FriendRequestsDto, MessageDto,
 } from '../types/api'
 import { sortConversations } from '../utils/format'
+import { setNicknames } from '../store/nicknames'
 
 export const keys = {
   conversations: ['conversations'] as const,
@@ -13,6 +14,8 @@ export const keys = {
   friends: ['friends'] as const,
   requests: ['requests'] as const,
   stickers: ['stickers'] as const,
+  notes: ['notes'] as const,
+  nicknames: ['nicknames'] as const,
 }
 
 export type MessagePages = InfiniteData<MessageDto[], number | undefined>
@@ -27,6 +30,26 @@ export const useFriends = () => useQuery({ queryKey: keys.friends, queryFn: frie
 export const useRequests = () => useQuery({ queryKey: keys.requests, queryFn: friendsApi.requests })
 export const useStickers = () =>
   useQuery({ queryKey: keys.stickers, queryFn: filesApi.stickers, staleTime: Infinity })
+
+/** Own note first, then friends'. Expired notes are dropped client-side too; refetched every minute. */
+/** Loads your nicknames into the nickname store (store/nicknames) so every name on screen uses them. */
+export const useLoadNicknames = () =>
+  useQuery({
+    queryKey: keys.nicknames,
+    queryFn: async () => {
+      const list = await usersApi.nicknames()
+      setNicknames(list)
+      return list
+    },
+  })
+
+export const useNotes = () =>
+  useQuery({
+    queryKey: keys.notes,
+    queryFn: notesApi.list,
+    refetchInterval: 60_000,
+    select: (list) => list.filter((n) => Date.parse(n.expiresAt) > Date.now()),
+  })
 
 export const useMessages = (convId: string) =>
   useInfiniteQuery({

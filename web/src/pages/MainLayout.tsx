@@ -13,7 +13,7 @@ import RequestsPanel from '../components/RequestsPanel'
 import SettingsDialog from '../components/SettingsDialog'
 import { EmptyState } from '../components/Skeletons'
 import ThemeToggle from '../components/ThemeToggle'
-import { useConversations, useRequests } from '../hooks/queries'
+import { useConversations, useRequests, useLoadNicknames } from '../hooks/queries'
 import { useRealtime } from '../hubs/useRealtime'
 import { useT, type TKey } from '../i18n'
 import { useAppLock } from '../store/appLock'
@@ -45,6 +45,7 @@ function Shell({ meId }: { meId: string }) {
   const { t } = useT()
   const { user } = useAuth()
   useRealtime(meId)
+  useLoadNicknames()
   const inChat = !!useMatch('/c/:id')
   // While the PIN lock is up, the UI behind it can't be focused or clicked.
   const { locked } = useAppLock(meId)

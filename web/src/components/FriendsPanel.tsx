@@ -12,6 +12,7 @@ import type { FriendDto, UserDto } from '../types/api'
 import ProfileAvatar from './ProfileAvatar'
 import { MoreIcon, SearchIcon, UsersIcon } from './icons'
 import { EmptyState, ListSkeleton } from './Skeletons'
+import { useNames } from '../store/nicknames'
 
 export default function FriendsPanel() {
   const { t } = useT()
@@ -21,6 +22,7 @@ export default function FriendsPanel() {
   const { data: friends, isLoading } = useFriends()
   const blocked = useBlocked(me.id)
   const openProfile = useOpenProfile()
+  const name = useNames()
 
   const [q, setQ] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -40,7 +42,7 @@ export default function FriendsPanel() {
 
   const remove = async (f: FriendDto) => {
     setMenuFor(null)
-    if (!window.confirm(t('friends.confirmRemove', { name: f.user.displayName }))) return
+    if (!window.confirm(t('friends.confirmRemove', { name: name(f.user) }))) return
     try {
       await friendsApi.remove(f.user.id)
       setFriends(qc, (l) => l.filter((x) => x.user.id !== f.user.id))
@@ -49,7 +51,7 @@ export default function FriendsPanel() {
 
   const block = async (f: FriendDto) => {
     setMenuFor(null)
-    if (!window.confirm(t('friends.confirmBlock', { name: f.user.displayName }))) return
+    if (!window.confirm(t('friends.confirmBlock', { name: name(f.user) }))) return
     try {
       await usersApi.block(f.user.id)
       blocked.add(f.user)
@@ -66,7 +68,7 @@ export default function FriendsPanel() {
 
   const filtered = (friends ?? []).filter((f) => {
     const term = q.trim().toLowerCase()
-    return !term || f.user.displayName.toLowerCase().includes(term) || f.user.username.toLowerCase().includes(term)
+    return !term || name(f.user).toLowerCase().includes(term) || f.user.displayName.toLowerCase().includes(term) || f.user.username.toLowerCase().includes(term)
   })
 
   return (
@@ -91,7 +93,7 @@ export default function FriendsPanel() {
           <li key={f.user.id} className="list-item static clickable" onClick={() => open(f)}>
             <ProfileAvatar user={f.user} online={f.isOnline} />
             <div className="list-main">
-              <span className="list-title">{f.user.displayName}</span>
+              <span className="list-title">{name(f.user)}</span>
               <span className="list-sub">{f.user.statusMessage || `@${f.user.username}`}</span>
             </div>
             <div className="menu-wrap" onClick={(e) => e.stopPropagation()}>
@@ -120,7 +122,7 @@ export default function FriendsPanel() {
               {blocked.list.map((u) => (
                 <li key={u.id} className="list-item static">
                   <ProfileAvatar user={u} />
-                  <div className="list-main"><span className="list-title">{u.displayName}</span></div>
+                  <div className="list-main"><span className="list-title">{name(u)}</span></div>
                   <button className="btn small" onClick={() => unblock(u)}>{t('friends.unblock')}</button>
                 </li>
               ))}
