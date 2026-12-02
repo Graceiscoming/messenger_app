@@ -26,7 +26,6 @@ public interface ITokenService
 public interface IPresenceTracker
 {
     bool IsOnline(Guid userId);
-    IReadOnlyCollection<Guid> GetOnlineUsers(IEnumerable<Guid> userIds);
 }
 
 /// <summary>Result of inspecting image bytes. Extension includes the dot (".png").</summary>

@@ -48,7 +48,6 @@ public sealed record PinnedMessageDto(MessageDto Message, UserDto? PinnedBy, Dat
 public sealed record PinMessageDto(long MessageId);
 public sealed record CreateGroupDto(string Name, IReadOnlyList<Guid> MemberIds);
 public sealed record UpdateGroupDto(string? Name);
-public sealed record ReadReceiptDto(Guid ConversationId, Guid UserId, long MessageId);
 
 // ---- Files ----
 public sealed record AttachmentDto(Guid AttachmentId, string Url, int? Width, int? Height);

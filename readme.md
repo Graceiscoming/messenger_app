@@ -59,6 +59,8 @@ docker compose up --build
 เปิดเว็บที่ http://localhost (ฐานข้อมูลและไฟล์อัปโหลดเก็บใน volume `pgdata` และ `uploads`)
 หยุดระบบด้วย `docker compose down` (เพิ่ม `-v` เพื่อลบข้อมูลทั้งหมด)
 
+ดูและจัดการฐานข้อมูลด้วย pgAdmin ที่ http://localhost:5050 (ไม่ต้องล็อกอิน; เซิร์ฟเวอร์ "Messenger (docker)" ตั้งไว้ให้แล้ว) หรือต่อด้วยโปรแกรมอื่นที่ `localhost:5432` (user `messenger`, รหัสผ่านจาก `DB_PASSWORD`)
+
 ### 2. รันแบบ Local Dev (แก้โค้ดแล้วเห็นผลทันที)
 ใช้ Docker รันเฉพาะ PostgreSQL แล้วรัน API กับเว็บด้วยตัวเอง
 
@@ -86,5 +88,5 @@ npm install
 npm run dev
 ```
 
-> หมายเหตุ: `dev-db` ใช้ container ชื่อ `messenger-db-dev` แยกจาก compose จึงรันพร้อมกันได้ แต่ทั้งคู่ใช้พอร์ต 5432 บนเครื่องเดียวกัน ให้รันเพียงอย่างเดียวในแต่ละครั้ง
+> หมายเหตุ: `dev-db` ใช้ container ชื่อ `messenger-db-dev` แยกจาก compose แต่ทั้งคู่เปิดพอร์ต 127.0.0.1:5432 จึงรันพร้อมกันไม่ได้ ให้หยุดอีกตัวก่อน (`docker compose stop db` หรือ `docker stop messenger-db-dev`)
 > ถ้าเปลี่ยน `DB_PASSWORD` หลังจากสร้าง volume แล้ว ต้องลบ volume เดิมก่อน (`docker volume rm messenger-pgdata-dev`) เพราะรหัสผ่านถูกตั้งครั้งแรกตอนสร้าง

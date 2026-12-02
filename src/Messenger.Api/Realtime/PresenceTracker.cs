@@ -48,9 +48,4 @@ public sealed class PresenceTracker : IPresenceTracker
     {
         lock (_gate) return _connections.ContainsKey(userId);
     }
-
-    public IReadOnlyCollection<Guid> GetOnlineUsers(IEnumerable<Guid> userIds)
-    {
-        lock (_gate) return userIds.Where(_connections.ContainsKey).Distinct().ToArray();
-    }
 }
