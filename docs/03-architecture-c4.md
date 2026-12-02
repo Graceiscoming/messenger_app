@@ -53,6 +53,7 @@ flowchart TB
             MsgC[MessagesController]
             FileC[FilesController]
             StickerC[StickersController]
+            NoteC[NotesController]
             Hub[ChatHub - SignalR]
             MW[Middleware: JWT Auth,<br/>Exception Handler, Validation]
         end
@@ -63,6 +64,7 @@ flowchart TB
             ConvS[ConversationService]
             MsgS[MessageService]
             FileS[FileStorageService]
+            NoteS[NoteService]
             Notif[IRealtimeNotifier]
             Ent[(Domain Entities<br/>& Business Rules)]
         end
@@ -75,7 +77,7 @@ flowchart TB
     DB[(PostgreSQL)]
     FS[(File Storage)]
 
-    SPA -->|REST| AuthC & UserC & FriendC & ConvC & MsgC & FileC & StickerC
+    SPA -->|REST| AuthC & UserC & FriendC & ConvC & MsgC & FileC & StickerC & NoteC
     SPA <-->|WebSocket| Hub
     AuthC --> AuthS
     UserC --> UserS
@@ -84,6 +86,9 @@ flowchart TB
     MsgC --> MsgS
     FileC --> FileS
     StickerC --> MsgS
+    NoteC --> NoteS
+    NoteS --> MsgS
+    NoteS --> Notif
     Hub --> ConvS
     MsgS --> Notif
     FriendS --> Notif

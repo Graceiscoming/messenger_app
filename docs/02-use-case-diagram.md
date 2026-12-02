@@ -31,6 +31,16 @@ flowchart LR
             UC08((Unsend ข้อความ))
             UC12((สถานะออนไลน์ / กำลังพิมพ์))
             UC14((Read receipt))
+            UC13((Reaction ข้อความ))
+            UC17s((ค้นหาข้อความในห้อง))
+            UC15p((ปักหมุดข้อความ))
+        end
+        subgraph SOCIAL[โน้ตและโปรไฟล์]
+            UC16a((ลงโน้ต))
+            UC16b((ตอบกลับโน้ต))
+            UC17n((ตั้งชื่อเล่น))
+            UC18((ดูโปรไฟล์ผู้อื่น))
+            UC19((ล็อกแอปด้วย PIN))
         end
         subgraph GROUP[กลุ่ม]
             UC09a((สร้างกลุ่ม))
@@ -55,6 +65,14 @@ flowchart LR
     User --- UC12
     User --- UC09a
     User --- UC09b
+    User --- UC13
+    User --- UC17s
+    User --- UC15p
+    User --- UC16a
+    User --- UC16b
+    User --- UC17n
+    User --- UC18
+    User --- UC19
     Admin --- UC09c
     Admin --- UC09d
 
@@ -64,6 +82,8 @@ flowchart LR
     UC07 -. include .-> UC14
     UC08 -. include .-> UC15
     UC03 -. include .-> UC03x
+    UC16b -. include .-> UC06
+    UC18 -. extend .-> UC17n
     Sys --- UC15
     Sys --- UC16
 ```
@@ -77,3 +97,6 @@ flowchart LR
 | ดูห้องแชท & ประวัติ | User | «include» Read receipt |
 | Unsend ข้อความ | User | «include» ลบไฟล์แนบ (System) |
 | เพิ่ม/ลบสมาชิก, แต่งตั้ง Admin | Group Owner/Admin | ต้องมีบทบาท Owner/Admin ในกลุ่มนั้น |
+| ตอบกลับโน้ต | User | «include» ส่งข้อความ (เป็นข้อความในห้อง 1:1 ที่อ้างถึงโน้ต) |
+| ตั้งชื่อเล่น | User | «extend» ดูโปรไฟล์ผู้อื่น (ตั้งจากการ์ดโปรไฟล์) |
+| ปักหมุดข้อความ (กลุ่ม) | Group Owner/Admin | ในห้อง 1:1 สมาชิกทั้งสองคนปักได้ |

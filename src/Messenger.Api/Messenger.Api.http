@@ -1,0 +1,415 @@
+# Messenger API: a demo of every REST endpoint (Visual Studio 2022 17.12+, VS Code REST Client, or JetBrains).
+# Run the requests from top to bottom. Each step reuses ids from earlier responses through `# @name` variables.
+#
+# The API must be running first, by either of these:
+#   docker compose up              -> base = http://localhost/api/v1   (nginx in front of the API)
+#   dotnet run --project src/Messenger.Api   -> base = http://localhost:5080/api/v1
+#
+# Change @run to get fresh usernames for each demo run.
+@base = http://localhost/api/v1
+@run = demo1
+@password = Demo-Passw0rd!
+
+###############################################################################
+# 1) AUTH: register two users (Alice, Bob), then log in, refresh, and log out
+###############################################################################
+
+# @name regAlice
+POST {{base}}/auth/register
+Content-Type: application/json
+
+{ "username": "alice_{{run}}", "displayName": "Alice", "password": "{{password}}" }
+
+###
+# @name regBob
+POST {{base}}/auth/register
+Content-Type: application/json
+
+{ "username": "bob_{{run}}", "displayName": "Bob", "password": "{{password}}" }
+
+###
+# Log in (returns an access token for 15 min plus a refresh token)
+# @name login
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "username": "alice_{{run}}", "password": "{{password}}" }
+
+###
+@alice = Bearer {{login.response.body.$.accessToken}}
+@bob = Bearer {{regBob.response.body.$.accessToken}}
+@aliceId = {{regAlice.response.body.$.user.id}}
+@bobId = {{regBob.response.body.$.user.id}}
+
+# Swap the refresh token for a new pair (token rotation)
+# @name refresh
+POST {{base}}/auth/refresh
+Content-Type: application/json
+
+{ "refreshToken": "{{regAlice.response.body.$.refreshToken}}" }
+
+###############################################################################
+# 2) PROFILE: own profile and user search
+###############################################################################
+
+GET {{base}}/users/me
+Authorization: {{alice}}
+
+###
+PUT {{base}}/users/me
+Authorization: {{alice}}
+Content-Type: application/json
+
+{ "displayName": "Alice W.", "statusMessage": "กำลังอ่านหนังสือสอบ" }
+
+###
+# Upload a profile picture (multipart; jpeg/png/webp/gif, at most 5 MB)
+PUT {{base}}/users/me/avatar
+Authorization: {{alice}}
+Content-Type: multipart/form-data; boundary=b
+
+--b
+Content-Disposition: form-data; name="file"; filename="avatar.webp"
+Content-Type: image/webp
+
+< ../../web/public/stickers/fluent/alien-monster.webp
+--b--
+
+###
+# Search by username prefix (excludes yourself and anyone who blocked you)
+GET {{base}}/users/search?username=bob_{{run}}
+Authorization: {{alice}}
+
+###############################################################################
+# 3) FRIENDS: send a request, accept it, list friends
+###############################################################################
+
+# @name sendReq
+POST {{base}}/friends/requests
+Authorization: {{alice}}
+Content-Type: application/json
+
+{ "username": "bob_{{run}}" }
+
+###
+# Requests for Bob: incoming / outgoing
+GET {{base}}/friends/requests
+Authorization: {{bob}}
+
+###
+# Bob accepts (decline = .../decline; the sender cancels with DELETE /friends/requests/{id})
+POST {{base}}/friends/requests/{{sendReq.response.body.$.id}}/accept
+Authorization: {{bob}}
+
+###
+GET {{base}}/friends
+Authorization: {{alice}}
+
+###############################################################################
+# 4) 1:1 CHAT: open the room, send messages, read history
+###############################################################################
+
+# @name direct
+POST {{base}}/conversations/direct
+Authorization: {{alice}}
+Content-Type: application/json
+
+{ "friendId": "{{bobId}}" }
+
+###
+@conv = {{direct.response.body.$.id}}
+
+# @name msg1
+POST {{base}}/conversations/{{conv}}/messages
+Authorization: {{alice}}
+Content-Type: application/json
+
+{ "type": "Text", "content": "สวัสดี Bob 👋" }
+
+###
+# Bob replies to Alice's message (replyToMessageId)
+# @name msg2
+POST {{base}}/conversations/{{conv}}/messages
+Authorization: {{bob}}
+Content-Type: application/json
+
+{ "type": "Text", "content": "หวัดดี Alice", "replyToMessageId": {{msg1.response.body.$.id}} }
+
+###
+# Sticker list (the stickerId in the next request comes from here)
+GET {{base}}/stickers
+Authorization: {{alice}}
+
+###
+POST {{base}}/conversations/{{conv}}/messages
+Authorization: {{alice}}
+Content-Type: application/json
+
+{ "type": "Sticker", "stickerId": 1 }
+
+###
+# Image: upload the file first to get an attachmentId, then send it
+# @name upload
+POST {{base}}/files/images
+Authorization: {{alice}}
+Content-Type: multipart/form-data; boundary=b
+
+--b
+Content-Disposition: form-data; name="file"; filename="pic.webp"
+Content-Type: image/webp
+
+< ../../web/public/stickers/fluent/alien.webp
+--b--
+
+###
+# @name imgMsg
+POST {{base}}/conversations/{{conv}}/messages
+Authorization: {{alice}}
+Content-Type: application/json
+
+{ "type": "Image", "attachmentId": "{{upload.response.body.$.attachmentId}}", "content": "รูปทดสอบ" }
+
+###
+# Download a file (only members of the room can read it)
+GET {{base}}/files/{{upload.response.body.$.attachmentId}}
+Authorization: {{bob}}
+
+###
+# Room list (latest message + unread count)
+GET {{base}}/conversations
+Authorization: {{bob}}
+
+###
+GET {{base}}/conversations/{{conv}}
+Authorization: {{bob}}
+
+###
+# History, 30 per page, newest first; for older pages add &beforeId={oldest id}
+GET {{base}}/conversations/{{conv}}/messages?limit=30
+Authorization: {{bob}}
+
+###
+# Mark as read up to this message (other members get a MessageRead event)
+POST {{base}}/conversations/{{conv}}/read
+Authorization: {{bob}}
+Content-Type: application/json
+
+{ "messageId": {{msg1.response.body.$.id}} }
+
+###############################################################################
+# 5) REACTION / SEARCH / PIN / UNSEND
+###############################################################################
+
+PUT {{base}}/messages/{{msg1.response.body.$.id}}/reaction
+Authorization: {{bob}}
+Content-Type: application/json
+
+{ "emoji": "❤️" }
+
+###
+DELETE {{base}}/messages/{{msg1.response.body.$.id}}/reaction
+Authorization: {{bob}}
+
+###
+GET {{base}}/conversations/{{conv}}/messages/search?q=สวัสดี
+Authorization: {{alice}}
+
+###
+PUT {{base}}/conversations/{{conv}}/pin
+Authorization: {{alice}}
+Content-Type: application/json
+
+{ "messageId": {{msg2.response.body.$.id}} }
+
+###
+DELETE {{base}}/conversations/{{conv}}/pin
+Authorization: {{alice}}
+
+###
+# Unsend: only your own message, within 24 h (the image file is deleted too)
+DELETE {{base}}/messages/{{imgMsg.response.body.$.id}}
+Authorization: {{alice}}
+
+###
+# Try to unsend someone else's message -> 403 Forbidden
+DELETE {{base}}/messages/{{msg2.response.body.$.id}}
+Authorization: {{alice}}
+
+###############################################################################
+# 6) GROUPS
+###############################################################################
+
+# @name regCarol
+POST {{base}}/auth/register
+Content-Type: application/json
+
+{ "username": "carol_{{run}}", "displayName": "Carol", "password": "{{password}}" }
+
+###
+@carol = Bearer {{regCarol.response.body.$.accessToken}}
+@carolId = {{regCarol.response.body.$.user.id}}
+
+# @name reqCarol
+POST {{base}}/friends/requests
+Authorization: {{alice}}
+Content-Type: application/json
+
+{ "username": "carol_{{run}}" }
+
+###
+POST {{base}}/friends/requests/{{reqCarol.response.body.$.id}}/accept
+Authorization: {{carol}}
+
+###
+# Create a group (members must be the creator's friends; the creator becomes Owner)
+# @name group
+POST {{base}}/conversations/group
+Authorization: {{alice}}
+Content-Type: application/json
+
+{ "name": "CP353 Project", "memberIds": ["{{bobId}}"] }
+
+###
+@gid = {{group.response.body.$.id}}
+
+PUT {{base}}/conversations/{{gid}}
+Authorization: {{alice}}
+Content-Type: application/json
+
+{ "name": "CP353 กลุ่ม 9" }
+
+###
+POST {{base}}/conversations/{{gid}}/members
+Authorization: {{alice}}
+Content-Type: application/json
+
+{ "userIds": ["{{carolId}}"] }
+
+###
+# Make Bob an Admin (Owner only)
+PUT {{base}}/conversations/{{gid}}/members/{{bobId}}/role
+Authorization: {{alice}}
+Content-Type: application/json
+
+{ "role": "Admin" }
+
+###
+POST {{base}}/conversations/{{gid}}/messages
+Authorization: {{bob}}
+Content-Type: application/json
+
+{ "type": "Text", "content": "ประชุมพรุ่งนี้ 13:00" }
+
+###
+# Group picture (Owner/Admin)
+PUT {{base}}/conversations/{{gid}}/avatar
+Authorization: {{alice}}
+Content-Type: multipart/form-data; boundary=b
+
+--b
+Content-Disposition: form-data; name="file"; filename="group.webp"
+Content-Type: image/webp
+
+< ../../web/public/stickers/fluent/alien-monster.webp
+--b--
+
+###
+# Remove a member (Owner/Admin)
+DELETE {{base}}/conversations/{{gid}}/members/{{carolId}}
+Authorization: {{bob}}
+
+###
+POST {{base}}/conversations/{{gid}}/leave
+Authorization: {{bob}}
+
+###############################################################################
+# 7) NOTES (Instagram-style, 60 chars, 24 h)
+###############################################################################
+
+# @name note
+PUT {{base}}/notes/me
+Authorization: {{bob}}
+Content-Type: application/json
+
+{ "content": "ใครว่างไปกินชาบูบ้าง 🍲" }
+
+###
+# Your own note first, then friends' notes
+GET {{base}}/notes
+Authorization: {{alice}}
+
+###
+# Reply to a note -> a message in the 1:1 room that quotes the note (201 MessageDto)
+POST {{base}}/notes/{{note.response.body.$.id}}/replies
+Authorization: {{alice}}
+Content-Type: application/json
+
+{ "content": "ไปด้วยคน!" }
+
+###
+DELETE {{base}}/notes/me
+Authorization: {{bob}}
+
+###############################################################################
+# 8) NICKNAMES (only the person who set them can see them)
+###############################################################################
+
+PUT {{base}}/users/{{bobId}}/nickname
+Authorization: {{alice}}
+Content-Type: application/json
+
+{ "nickname": "บ๊อบบี้" }
+
+###
+GET {{base}}/users/nicknames
+Authorization: {{alice}}
+
+###
+DELETE {{base}}/users/{{bobId}}/nickname
+Authorization: {{alice}}
+
+###############################################################################
+# 9) BLOCK / REMOVE FRIEND / LOGOUT
+###############################################################################
+
+# Block (also ends the friendship; the 1:1 room becomes read-only)
+POST {{base}}/users/{{carolId}}/block
+Authorization: {{alice}}
+
+###
+# The blocked user can no longer send a request -> 403
+POST {{base}}/friends/requests
+Authorization: {{carol}}
+Content-Type: application/json
+
+{ "username": "alice_{{run}}" }
+
+###
+DELETE {{base}}/users/{{carolId}}/block
+Authorization: {{alice}}
+
+###
+# Remove a friend (the 1:1 room and its history stay, but become read-only)
+DELETE {{base}}/friends/{{bobId}}
+Authorization: {{alice}}
+
+###
+# A message to someone who is no longer a friend -> 403
+POST {{base}}/conversations/{{conv}}/messages
+Authorization: {{alice}}
+Content-Type: application/json
+
+{ "type": "Text", "content": "ยังส่งได้ไหม?" }
+
+###
+# Log out (revokes the refresh token)
+POST {{base}}/auth/logout
+Authorization: {{alice}}
+Content-Type: application/json
+
+{ "refreshToken": "{{refresh.response.body.$.refreshToken}}" }
+
+###
+# Realtime (SignalR): ws://localhost/hubs/chat?access_token=<JWT>
+# Server -> client events: MessageReceived, MessageUnsent, MessageRead, ReactionChanged, ConversationChanged,
+#   FriendRequestReceived, FriendRequestAccepted, FriendRemoved, PresenceChanged, UserTyping, NotesChanged

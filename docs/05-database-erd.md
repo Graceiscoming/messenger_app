@@ -19,6 +19,9 @@ erDiagram
     CONVERSATIONS }o--o| MESSAGES : "pinned_message"
     STICKER_PACKS ||--|{ STICKERS : contains
     USERS ||--o{ ATTACHMENTS : uploads
+    USERS ||--o{ NOTES : posts
+    USERS ||--o{ USER_NICKNAMES : "owner"
+    USERS ||--o{ USER_NICKNAMES : "target"
 
     USERS {
         uuid id PK
@@ -89,8 +92,22 @@ erDiagram
         uuid attachment_id FK
         int sticker_id FK
         bigint reply_to_message_id FK
+        varchar note_reply_content "snapshot of the replied note, max 60"
         timestamptz created_at
         timestamptz unsent_at
+    }
+    NOTES {
+        uuid id PK
+        uuid user_id FK
+        varchar content "1-60 chars"
+        timestamptz created_at
+        timestamptz expires_at "created_at + 24h"
+    }
+    USER_NICKNAMES {
+        uuid owner_id PK,FK
+        uuid target_id PK,FK
+        varchar nickname "1-50 chars"
+        timestamptz updated_at
     }
     ATTACHMENTS {
         uuid id PK
@@ -130,6 +147,8 @@ erDiagram
 | message_reactions | `PRIMARY KEY (message_id, user_id)`; FK ทั้งสอง `ON DELETE CASCADE` | 1 คน 1 reaction ต่อข้อความ (BR-12) |
 | conversations | FK `pinned_message_id → messages ON DELETE SET NULL` | ห้องละ 1 ข้อความที่ปักหมุด (BR-13) |
 | refresh_tokens | index `(user_id)`, `UNIQUE (token_hash)` | |
+| notes | index `(user_id)`, index `(expires_at)`; FK `user_id ON DELETE CASCADE` | ดึงโน้ตที่ยังไม่หมดอายุของเพื่อน (BR-15) |
+| user_nicknames | `PRIMARY KEY (owner_id, target_id)`; index `(target_id)`; FK ทั้งสอง `ON DELETE CASCADE` | 1 ชื่อเล่นต่อคู่ (BR-17) |
 
 ## Query ที่สำคัญ
 
