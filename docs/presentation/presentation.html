@@ -44,6 +44,11 @@
   .title h1 { font-size: 74px; margin: 18px 0 4px; letter-spacing: -1px; }
   .title .t2 { font-size: 30px; opacity: .95; }
   .title .t3 { margin-top: 34px; font-size: 20px; opacity: .9; line-height: 1.6; }
+  .title .members { position: absolute; right: 90px; top: 150px; width: 400px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.35); border-radius: 18px; padding: 22px 26px; }
+  .title .members h2 { margin: 0 0 12px; font-size: 28px; }
+  .title .members ol { margin: 0; padding-left: 24px; }
+  .title .members li { font-size: 20px; line-height: 1.75; }
+  .title .members li span { opacity: .8; margin-left: 8px; font-family: Consolas, monospace; font-size: 18px; }
   .title .pg, .title .brand { color: rgba(255,255,255,.7); }
 
   /* use case text */
@@ -98,16 +103,26 @@
 
 <!-- 1 Title -->
 <section class="slide title">
-  <div class="inner">
+  <div class="inner" style="right:540px;top:130px">
     <img src="../../web/public/kubchat-icon.png" alt="">
     <h1>KubChat</h1>
-    <div class="t2">Messenger App · โจทย์ A · Project วิชา SASD 2026</div>
+    <div class="t2">Messenger App · โจทย์ A · กลุ่ม 7</div>
     <div class="t3">
-      Presentation: React + TypeScript &nbsp;|&nbsp; Domain: ASP.NET Core 8 REST API + SignalR<br>
-      Data Access: Entity Framework Core 8 &nbsp;|&nbsp; Database: PostgreSQL 16 &nbsp;|&nbsp; รันทั้งระบบด้วย <b>docker compose up</b>
+      Presentation: React + TypeScript<br>Domain: ASP.NET Core 8 REST API + SignalR<br>
+      Data Access: Entity Framework Core 8<br>Database: PostgreSQL 16 · <b>docker compose up</b>
     </div>
   </div>
-  <div class="brand">CP353 · Software Architecture & System Design</div><div class="pg">1</div>
+  <div class="members">
+    <h2>สมาชิกกลุ่ม 7</h2>
+    <ol>
+      <li>วัชรพงศ์ มาลัง<span>174</span></li>
+      <li>ณัชพล โพธิ์ตาดทอง<span>512</span></li>
+      <li>นราธิป สุวณิชย์<span>517</span></li>
+      <li>ปกรณ์เกียรติ จิมแสง<span>520</span></li>
+      <li>ปภังกร ปาลวัฒน์<span>521</span></li>
+    </ol>
+  </div>
+  <div class="brand">CP353 · Software Architecture & System Design · Project SASD 2026</div><div class="pg">1</div>
 </section>
 
 <!-- 2 Scope -->
