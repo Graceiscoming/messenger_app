@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>KubChat – Backup slides (Q&amp;A)</title>
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  :root {
+    --blue: #2563eb; --pink: #db2777; --ink: #0f172a; --ink2: #334155; --muted: #64748b; --line: #cbd5e1;
+    --soft: #f1f5f9; --c4: #1d4ed8; --c4soft: #dbeafe; --ok: #16a34a; --warn: #b45309;
+    --grad: linear-gradient(135deg, #2563eb, #db2777);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #e2e8f0; }
+  body { font-family: "Leelawadee UI", "Segoe UI", Tahoma, sans-serif; color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .slide { position: relative; width: 1280px; height: 720px; margin: 0 auto 24px; background: #fff; overflow: hidden; page-break-after: always; break-after: page; padding: 44px 56px 36px; }
+  @media print { body { background: #fff; } .slide { margin: 0; } }
+  .slide::before { content: ''; position: absolute; left: 0; top: 0; right: 0; height: 6px; background: var(--grad); }
+  .pg { position: absolute; right: 28px; bottom: 16px; color: #94a3b8; font-size: 15px; }
+  .brand { position: absolute; left: 56px; bottom: 16px; color: #94a3b8; font-size: 13px; letter-spacing: .3px; }
+  h1 { margin: 0 0 6px; font-size: 38px; font-weight: 700; letter-spacing: -.3px; }
+  h1 small { font-size: 20px; color: var(--muted); font-weight: 600; margin-left: 10px; }
+  .sub { color: var(--muted); font-size: 17px; margin: 0 0 18px; }
+  h3 { margin: 0 0 8px; font-size: 19px; }
+  p, li { font-size: 17px; line-height: 1.45; }
+  ul { margin: 6px 0; padding-left: 22px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .card { border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; background: #fff; }
+  .card.soft { background: var(--soft); border-color: transparent; }
+  .tag { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; }
+  .tag.min { background: #dcfce7; color: #166534; } .tag.ext { background: #e0e7ff; color: #3730a3; } .tag.cli { background: #fce7f3; color: #9d174d; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; vertical-align: top; }
+  code, .mono { font-family: "Cascadia Mono", Consolas, monospace; font-size: .92em; }
+  .check li { list-style: none; position: relative; }
+  .check li::before { content: '✔'; position: absolute; left: -22px; color: var(--ok); font-weight: 700; }
+
+  /* title */
+  .title { padding: 0; background: radial-gradient(circle at 18% 25%, rgba(255,255,255,.18), transparent 40%), var(--grad); color: #fff; }
+  .title::before { display: none; }
+  .title .inner { position: absolute; left: 90px; top: 150px; right: 90px; }
+  .title img { width: 150px; height: 150px; object-fit: contain; filter: drop-shadow(0 10px 24px rgba(0,0,0,.25)); }
+  .title h1 { font-size: 74px; margin: 18px 0 4px; letter-spacing: -1px; }
+  .title .t2 { font-size: 30px; opacity: .95; }
+  .title .t3 { margin-top: 34px; font-size: 20px; opacity: .9; line-height: 1.6; }
+  .title .members { position: absolute; right: 90px; top: 150px; width: 400px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.35); border-radius: 18px; padding: 22px 26px; }
+  .title .members h2 { margin: 0 0 12px; font-size: 28px; }
+  .title .members ol { margin: 0; padding-left: 24px; }
+  .title .members li { font-size: 20px; line-height: 1.75; }
+  .title .members li span { opacity: .8; margin-left: 8px; font-family: Consolas, monospace; font-size: 18px; }
+  .title .pg, .title .brand { color: rgba(255,255,255,.7); }
+
+  /* use case text */
+  .uct { font-size: 14.5px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .uct th { width: 120px; background: var(--soft); padding: 6px 10px; font-weight: 700; border-bottom: 1px solid var(--line); }
+  .uct td { padding: 6px 10px; border-bottom: 1px solid var(--line); line-height: 1.4; }
+  .uct tr:last-child th, .uct tr:last-child td { border-bottom: 0; }
+  .uct .head th { background: var(--blue); color: #fff; font-size: 16px; }
+  .uct ol { margin: 0; padding-left: 18px; } .uct li { font-size: 14.5px; line-height: 1.4; }
+
+  /* api tables */
+  .api { font-size: 13.2px; }
+  .api th { background: var(--ink); color: #fff; padding: 6px 8px; font-size: 13.5px; }
+  .api td { padding: 3.5px 8px; border-bottom: 1px solid #e2e8f0; line-height: 1.32; }
+  .api tr:nth-child(even) td { background: #f8fafc; }
+  .api td:first-child { white-space: nowrap; }
+  .api .m + .m { margin-left: 3px; }
+  .api .grp td { background: #eef2ff !important; font-weight: 700; color: #3730a3; padding: 4px 8px; }
+  .m { display: inline-block; min-width: 58px; text-align: center; padding: 1px 6px; border-radius: 6px; font-weight: 700; font-size: 12px; color: #fff; font-family: Consolas, monospace; }
+  .GET { background: #16a34a; } .POST { background: #2563eb; } .PUT { background: #d97706; } .DELETE { background: #dc2626; } .PATCH { background: #7c3aed; }
+  .ui { color: #9d174d; font-size: 12.5px; }
+
+  /* data dictionary */
+  .dd { font-size: 13.4px; }
+  .dd th { background: #1e3a8a; color: #fff; padding: 5px 8px; }
+  .dd td { padding: 4px 8px; border-bottom: 1px solid #e2e8f0; line-height: 1.3; }
+  .dd .tbl td { background: #dbeafe; font-weight: 700; color: #1e3a8a; }
+  .dd td:first-child { white-space: nowrap; font-family: Consolas, monospace; font-size: 12.5px; }
+  .dd td:last-child { color: #475569; white-space: nowrap; }
+
+  /* ERD */
+  .erd { position: absolute; left: 30px; top: 112px; right: 30px; bottom: 34px; }
+  .erd svg.links { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .t { position: absolute; width: 228px; background: #fff; border-radius: 8px; box-shadow: 0 2px 8px rgba(15,23,42,.14); border: 1px solid #cbd5e1; font-size: 11.6px; z-index: 1; }
+  .t .h { background: #3b6597; color: #fff; font-weight: 700; padding: 5px 9px; border-radius: 8px 8px 0 0; font-family: Consolas, monospace; font-size: 13px; }
+  .t .h.stub { background: #94a3b8; }
+  .t .r { display: flex; justify-content: space-between; gap: 6px; padding: 2.5px 9px; border-top: 1px solid #eef2f7; font-family: Consolas, monospace; }
+  .t .r span:last-child { color: #64748b; white-space: nowrap; }
+  .t .r .nn { color: #0f172a; background: #e2e8f0; border-radius: 3px; padding: 0 3px; margin-left: 3px; font-size: 10px; }
+  .t .r b { font-weight: 700; }
+  .t .r .k { color: #b45309; }
+  .t .r .f { color: #2563eb; }
+
+  /* screen flow */
+  .shot { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; box-shadow: 0 6px 18px rgba(15,23,42,.12); background: #0f172a; }
+  .shot img { display: block; width: 100%; }
+  .cap { font-size: 14px; font-weight: 700; margin: 6px 0 0; text-align: center; }
+  .cap small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; }
+
+  /* backup slides */
+  .bk { display: inline-block; font-size: 13px; font-weight: 700; color: #9d174d; background: #fce7f3; border-radius: 999px; padding: 3px 12px; margin-bottom: 8px; }
+  .cols { display: grid; grid-template-columns: 1.5fr 1fr; gap: 20px; margin-top: 10px; }
+  .cols.even { grid-template-columns: 1fr 1fr; }
+  .cols > * { min-width: 0; }
+  .file { font-family: "Cascadia Mono", Consolas, monospace; font-size: 12.5px; color: var(--muted); margin: 0 0 5px; }
+  pre.code { margin: 0; background: #0f172a; color: #e2e8f0; border-radius: 10px; padding: 11px 14px; font: 12.6px/1.5 "Cascadia Mono", Consolas, monospace; white-space: pre; overflow: hidden; }
+  pre.code .c { color: #94a3b8; }
+  pre.code .hl { background: rgba(219,39,119,.38); border-radius: 3px; }
+  .ans { background: #f8fafc; }
+  .ans ul { padding-left: 20px; } .ans li { font-size: 15.5px; line-height: 1.45; margin-bottom: 4px; }
+  .card ul li { font-size: 15.5px; line-height: 1.45; margin-bottom: 4px; }
+  .deps { display: grid; gap: 6px; }
+  .dep { border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; font-size: 15.5px; }
+  .dep.hi { background: #dcfce7; border-color: #86efac; }
+  .map td { padding: 5px 8px; border-bottom: 1px solid #e2e8f0; font-size: 15px; }
+  .map td:last-child { font-weight: 800; color: var(--pink); text-align: right; }
+  .flow { display: flex; align-items: stretch; gap: 8px; margin-top: 12px; }
+  .flow .step { flex: 1; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; background: var(--c4soft); text-align: center; font-size: 15px; }
+  .flow .step small { display: block; color: var(--ink2); font-size: 12.5px; margin-top: 2px; }
+  .flow .arr { align-self: center; font-size: 22px; color: var(--blue); font-weight: 700; }
+  .note { font-size: 14px; color: var(--ink2); margin: 6px 0 0; }
+</style>
+</head>
+<body>
+
+<!-- B1 Layering -->
+<section class="slide">
+  <div class="bk">BACKUP B1 · ถ้าถูกถาม "3 layer แยกกันจริงไหม / Domain ไม่ใช้ EF จริงเหรอ"</div>
+  <h1>แยก 3 Layer ด้วย Dependency Inversion</h1>
+  <div class="cols">
+    <div>
+      <div class="file">project references (*.csproj)</div>
+      <div class="deps">
+        <div class="dep"><b>Messenger.Api</b> → Domain, Data</div>
+        <div class="dep"><b>Messenger.Data</b> → Domain</div>
+        <div class="dep hi"><b>Messenger.Domain</b> → ไม่อ้างอะไรเลย (ไม่มี ASP.NET, ไม่มี EF)</div>
+      </div>
+      <div class="file" style="margin-top:14px">src/Messenger.Api/Program.cs (บรรทัด 44–59)</div>
+<pre class="code"><span class="c">// ---- ลงทะเบียน Service ของแต่ละ Layer (Dependency Inversion) ----</span>
+<span class="hl">builder.Services.AddDomain();                 <span class="c">// business logic</span></span>
+<span class="hl">builder.Services.AddData(connectionString);   <span class="c">// EF Core + repositories</span></span>
+
+<span class="c">// Adapter ฝั่ง Api ที่ implement interface ของ Domain</span>
+builder.Services.AddSingleton&lt;IClock, SystemClock&gt;();
+builder.Services.AddSingleton&lt;IPasswordHasher, PasswordHasherAdapter&gt;();
+builder.Services.AddSingleton&lt;ITokenService, JwtTokenService&gt;();
+builder.Services.AddSingleton&lt;IFileStore, LocalFileStore&gt;();
+builder.Services.AddSingleton&lt;IRealtimeNotifier, SignalRNotifier&gt;();</pre>
+    </div>
+    <div class="card ans">
+      <h3>คำตอบสั้น</h3>
+      <ul>
+        <li>Domain <b>ประกาศ interface</b> เช่น repository, <code>IRealtimeNotifier</code>, <code>ITokenService</code>, <code>IClock</code></li>
+        <li>Data กับ Api เป็นฝ่าย <b>implement</b> แล้วผูกกันตอนเริ่มโปรแกรมใน <code>Program.cs</code></li>
+        <li>ผลคือ unit test 192 ตัวรันได้โดยไม่ต้องมีฐานข้อมูลหรือเว็บเซิร์ฟเวอร์</li>
+        <li>ตัวอย่างที่แก้จากแบบ: Domain รับ <code>Stream</code> แทน <code>IFormFile</code> เพราะ <code>IFormFile</code> เป็นของ ASP.NET (บันทึกใน <code>decisions.md</code>)</li>
+      </ul>
+    </div>
+  </div>
+  <div class="pg">B1</div>
+</section>
+
+<!-- B2 Where business rules live -->
+<section class="slide">
+  <div class="bk">BACKUP B2 · ถ้าถูกถาม "business rule อยู่ตรงไหน ขอดูโค้ด"</div>
+  <h1>Business rule อยู่ใน Service, Controller บางมาก</h1>
+  <div class="cols">
+    <div>
+      <div class="file">src/Messenger.Domain/Services/MessageService.cs (บรรทัด 224) · BR-2, BR-5</div>
+<pre class="code">private async Task EnsureCanWriteAsync(Conversation conversation, Guid me,
+                                       CancellationToken ct)
+{
+<span class="hl">    if (!conversation.IsMember(me))</span>
+        throw new ForbiddenException("You are not a member of this conversation.");
+
+    if (conversation.Type == ConversationType.Direct)
+    {
+        var other = conversation.OtherMemberId(me)
+                    ?? throw new ForbiddenException("This conversation is read-only.");
+<span class="hl">        if (!await friends.AreFriendsAsync(me, other, ct)
+            || await blocks.ExistsBetweenAsync(me, other, ct))</span>
+            throw new ForbiddenException("You can only send messages to friends.");
+    }
+}</pre>
+      <div class="file" style="margin-top:12px">src/Messenger.Api/Controllers/MessagesController.cs</div>
+<pre class="code">[HttpDelete("messages/{id:long}")]
+public async Task&lt;IActionResult&gt; Unsend(long id, CancellationToken ct)
+{
+<span class="hl">    await messages.UnsendAsync(CurrentUserId, id, ct);   <span class="c">// แค่ส่งต่อให้ Domain</span></span>
+    return NoContent();
+}</pre>
+    </div>
+    <div class="card ans">
+      <h3>ผิดกติกา → exception → HTTP status</h3>
+      <table class="map">
+        <tr><td><code>ValidationException</code></td><td>400</td></tr>
+        <tr><td><code>UnauthorizedException</code></td><td>401</td></tr>
+        <tr><td><code>ForbiddenException</code></td><td>403</td></tr>
+        <tr><td><code>NotFoundException</code></td><td>404</td></tr>
+        <tr><td><code>ConflictException</code></td><td>409</td></tr>
+      </table>
+      <p style="font-size:15px;margin:10px 0 0">แปลงที่เดียวใน <code>Middleware/ExceptionHandlingMiddleware.cs</code> เป็น JSON ProblemDetails ทุก endpoint ตอบรูปแบบเดียวกัน</p>
+    </div>
+  </div>
+  <div class="pg">B2</div>
+</section>
+
+<!-- B3 Unsend -->
+<section class="slide">
+  <div class="bk">BACKUP B3 · ถ้าถูกถาม "Unsend 24 ชั่วโมง ทำยังไง"</div>
+  <h1>Unsend: เฉพาะของตัวเอง ภายใน 24 ชั่วโมง</h1>
+  <div class="cols">
+    <div>
+      <div class="file">src/Messenger.Domain/Services/MessageService.cs (บรรทัด 128, ตัดบางบรรทัด)</div>
+<pre class="code">public async Task UnsendAsync(Guid me, long messageId, CancellationToken ct = default)
+{
+    var message = await messages.FindByIdAsync(messageId, ct)
+                  ?? throw new NotFoundException("Message not found.");      <span class="c">// 404</span>
+<span class="hl">    if (message.SenderId != me || message.Type == MessageType.System)</span>
+        throw new ForbiddenException("You can only unsend your own messages.");  <span class="c">// 403</span>
+    if (message.IsUnsent)
+        throw new ConflictException("Message was already unsent.");              <span class="c">// 409</span>
+
+    var window = TimeSpan.FromHours(chat.Value.UnsendWindowHours);               <span class="c">// 24</span>
+<span class="hl">    if (!message.CanUnsend(me, window, clock.UtcNow))</span>
+        throw new ConflictException("The unsend window has passed.");            <span class="c">// 409</span>
+
+<span class="hl">    message.Unsend(now);                 <span class="c">// ล้าง content + reaction</span></span>
+    conversation.Unpin();                <span class="c">// ถ้าเป็นข้อความที่ปักหมุด</span>
+    await uow.SaveChangesAsync(ct);
+    await files.DeleteAsync(attachmentId, ct);                         <span class="c">// ลบไฟล์รูป</span>
+    await notifier.NotifyMessageUnsent(message.ConversationId, message.Id, ct);
+}</pre>
+    </div>
+    <div class="card ans">
+      <h3>ประเด็นที่ควรพูด</h3>
+      <ul>
+        <li>เวลาอ่านจาก <code>IClock</code> ไม่ใช่ <code>DateTime.Now</code> ตรง ๆ เทสต์จึงเลื่อนเวลาไป 24 ชม. 1 นาทีได้</li>
+        <li>ข้อความไม่ถูกลบทิ้ง แค่ล้างเนื้อหาและตั้ง <code>unsent_at</code> อีกฝ่ายเห็นว่า "ยกเลิกการส่งแล้ว"</li>
+        <li>รูปถูกลบออกจาก disk และตาราง <code>attachments</code></li>
+        <li>บันทึกลงฐานข้อมูลก่อน แล้วจึงส่ง event <code>MessageUnsent</code> ให้ทุกเครื่องในห้อง</li>
+      </ul>
+    </div>
+  </div>
+  <div class="pg">B3</div>
+</section>
+
+<!-- B4 Realtime -->
+<section class="slide">
+  <div class="bk">BACKUP B4 · ถ้าถูกถาม "realtime ทำงานยังไง"</div>
+  <h1>Realtime: จาก Service ถึงหน้าจออีกฝ่าย</h1>
+  <div class="flow">
+    <div class="step"><b>MessageService</b><small>Domain · บันทึกเสร็จแล้ว</small></div><div class="arr">→</div>
+    <div class="step"><b>IRealtimeNotifier</b><small>interface ใน Domain</small></div><div class="arr">→</div>
+    <div class="step"><b>SignalRNotifier</b><small>Api · implement</small></div><div class="arr">→</div>
+    <div class="step"><b>ChatHub /hubs/chat</b><small>group user:{id}, conv:{id}</small></div><div class="arr">→</div>
+    <div class="step"><b>useRealtime.ts</b><small>web · อัปเดต React Query cache</small></div>
+  </div>
+  <div class="cols" style="margin-top:14px">
+    <div>
+      <div class="file">src/Messenger.Api/Hubs/SignalRNotifier.cs</div>
+<pre class="code">public Task NotifyMessageReceived(IEnumerable&lt;Guid&gt; userIds, MessageDto message, ...)
+{
+    var groups = userIds.Distinct().Select(HubGroups.User).ToList();
+<span class="hl">    return hub.Clients.Groups(groups).SendAsync(HubEvents.MessageReceived, message, ct);</span>
+}</pre>
+      <div class="file" style="margin-top:12px">web/src/hubs/useRealtime.ts (บรรทัด 37)</div>
+<pre class="code">hub.on('MessageReceived', (msg: MessageDto) =&gt; {
+<span class="hl">  addMessageToCache(qc, msg)          // ข้อความโผล่ทันที ไม่ต้อง fetch ใหม่</span>
+  patchConversation(qc, msg.conversationId, (c) =&gt; ({
+    ...c, lastMessage: msg, unreadCount: c.unreadCount + 1 }))
+})</pre>
+    </div>
+    <div class="card ans">
+      <h3>ประเด็นที่ควรพูด</h3>
+      <ul>
+        <li>Domain ไม่รู้จัก SignalR เลย รู้แค่ interface</li>
+        <li>ต่อ hub ด้วย JWT (ส่งเป็น <code>access_token</code> ใน query string ของ WebSocket)</li>
+        <li>มี 11 event เช่น ข้อความใหม่, unsend, อ่านแล้ว, reaction, คำขอเพื่อน, ออนไลน์, กำลังพิมพ์, โน้ต</li>
+        <li>ส่ง event หลัง commit เท่านั้น จึงไม่มีกรณีอีกฝ่ายเห็นข้อความที่บันทึกไม่สำเร็จ</li>
+      </ul>
+    </div>
+  </div>
+  <div class="pg">B4</div>
+</section>
+
+<!-- B5 Auth -->
+<section class="slide">
+  <div class="bk">BACKUP B5 · ถ้าถูกถาม "login / JWT / refresh token ปลอดภัยยังไง"</div>
+  <h1>Authentication: JWT + Refresh token แบบหมุนเวียน</h1>
+  <div class="cols">
+    <div>
+      <div class="file">src/Messenger.Domain/Services/AuthService.cs (บรรทัด 71)</div>
+<pre class="code">public async Task&lt;AuthResultDto&gt; RefreshAsync(string refreshToken,
+                                              CancellationToken ct = default)
+{
+    var now = clock.UtcNow;
+<span class="hl">    var hash = tokenService.HashRefreshToken(refreshToken);   <span class="c">// SHA-256</span>
+    var stored = await refreshTokens.FindByHashAsync(hash, ct);</span>
+    if (stored is null || !stored.IsActive(now))
+        throw new UnauthorizedException("Invalid refresh token.");               <span class="c">// 401</span>
+
+    var user = await users.FindByIdAsync(stored.UserId, ct) ?? throw ...;
+<span class="hl">    stored.Revoke(now);              <span class="c">// rotation: refresh token ใช้ได้ครั้งเดียว</span></span>
+    var result = await IssueTokensAsync(user, ct);   <span class="c">// ออก access + refresh ใหม่</span>
+    await uow.SaveChangesAsync(ct);
+    return result;
+}</pre>
+    </div>
+    <div class="card ans">
+      <h3>สรุปการป้องกัน</h3>
+      <ul>
+        <li>รหัสผ่าน hash ด้วย PBKDF2 (<code>PasswordHasher&lt;T&gt;</code>)</li>
+        <li>access token อายุ 15 นาที เก็บใน memory ของเว็บ</li>
+        <li>refresh token อายุ 7 วัน ใน DB เก็บแค่ SHA-256 ถ้า DB หลุด token ก็เอาไปใช้ไม่ได้</li>
+        <li>เว็บเจอ 401 จะ refresh อัตโนมัติครั้งเดียวแล้วยิงซ้ำ (<code>web/src/api/client.ts</code>)</li>
+        <li>ล็อกอินผิด 5 ครั้ง ล็อก 5 นาที และ rate limit 20 ครั้ง/นาที/IP ที่ <code>/auth/*</code></li>
+        <li>ข้อจำกัดที่รู้: refresh token อยู่ใน localStorage เสี่ยง XSS มากกว่า httpOnly cookie</li>
+      </ul>
+    </div>
+  </div>
+  <div class="pg">B5</div>
+</section>
+
+<!-- B6 Data correctness -->
+<section class="slide">
+  <div class="bk">BACKUP B6 · ถ้าถูกถาม "สองคนกดสร้างห้องพร้อมกันได้ไหม / ใช้ EF ยังไง"</div>
+  <h1>ความถูกต้องของข้อมูล: กฎที่ DB ช่วยบังคับ</h1>
+  <div class="cols">
+    <div>
+      <div class="file">src/Messenger.Domain/Entities/Conversation.cs (บรรทัด 37) · BR-4</div>
+<pre class="code"><span class="c">// "idเล็ก_idใหญ่" ไม่ว่าใครเริ่มแชทก่อนก็ได้ค่าเดียวกัน</span>
+<span class="hl">public static string BuildDirectKey(Guid a, Guid b)
+    =&gt; a.CompareTo(b) &lt;= 0 ? $"{a}_{b}" : $"{b}_{a}";</span></pre>
+      <div class="file" style="margin-top:10px">src/Messenger.Data/Configurations/EntityConfigurations.cs (บรรทัด 95)</div>
+<pre class="code"><span class="hl">b.HasIndex(x =&gt; x.DirectKey).IsUnique();</span>   <span class="c">// สร้างซ้ำ → Postgres 23505</span></pre>
+      <div class="file" style="margin-top:10px">src/Messenger.Domain/Services/MessageService.cs · ส่งข้อความ</div>
+<pre class="code"><span class="hl">await uow.ExecuteInTransactionAsync(async token =&gt;</span>
+{
+    await messages.AddAsync(message, token);
+    await uow.SaveChangesAsync(token);                     <span class="c">// ได้ message.Id</span>
+    conversation.RegisterMessage(message.Id, message.CreatedAt);
+    await uow.SaveChangesAsync(token);                     <span class="c">// last_message_id</span>
+}, ct);
+await notifier.NotifyMessageReceived(...);                 <span class="c">// หลัง commit</span></pre>
+    </div>
+    <div class="card ans">
+      <h3>ประเด็นที่ควรพูด</h3>
+      <ul>
+        <li>ถ้าสร้างห้องพร้อมกัน แถวที่สองชน unique index; <code>MessengerDbContext</code> แปลง error 23505 เป็น <code>ConflictException</code> (409) ห้องจึงไม่ซ้ำ</li>
+        <li>friendships ใช้ unique index <code>(LEAST, GREATEST)</code> ของคู่ id กันขอซ้ำสลับฝั่ง</li>
+        <li>บันทึกข้อความกับอัปเดตห้องอยู่ใน transaction เดียว</li>
+        <li>unread = ข้อความที่ id มากกว่า <code>last_read_message_id</code>; รายการห้องใช้ 3 query คงที่ ไม่เกิด N+1</li>
+        <li>ประวัติแบ่งหน้าด้วย cursor (<code>beforeId</code>) ใช้ index <code>(conversation_id, id DESC)</code></li>
+      </ul>
+    </div>
+  </div>
+  <div class="pg">B6</div>
+</section>
+
+<!-- B7 Tests -->
+<section class="slide">
+  <div class="bk">BACKUP B7 · ถ้าถูกถาม "เทสต์ตรวจอะไรจริง ขอดูตัวอย่าง"</div>
+  <h1>ตัวอย่างเทสต์: Unit (Domain) และ Integration (API)</h1>
+  <div class="cols even">
+    <div>
+      <div class="file">tests/Messenger.Domain.Tests/MessageServiceTests.cs (บรรทัด 209)</div>
+<pre class="code">[Fact]
+public async Task Unsend_After24Hours_ThrowsConflict_BR8()
+{
+    var m = await w.SendText(a, direct.Id, "x");
+<span class="hl">    w.Clock.Advance(TimeSpan.FromHours(24)
+                   .Add(TimeSpan.FromMinutes(1)));</span>
+    await Assert.ThrowsAsync&lt;ConflictException&gt;(
+        () =&gt; w.Messages.UnsendAsync(a.Id, m.Id));
+}</pre>
+      <p class="note">xUnit + NSubstitute · repository ในหน่วยความจำ + นาฬิกาปลอม ไม่ต้องมี DB · 192 ตัว</p>
+    </div>
+    <div>
+      <div class="file">tests/Messenger.Api.Tests/ApiTests.cs (บรรทัด 164)</div>
+<pre class="code">[Fact]
+public async Task
+    Blocked_user_cannot_send_and_blocker_cannot_either()
+{
+    var (a, b, conv) = await Api.FriendPair(fx.Factory);
+<span class="hl">    await a.NoContent(
+        await a.Post($"/api/v1/users/{b.Id}/block"));</span>
+    var body = new SendMessageDto(MessageType.Text, "hi", ...);
+    var url = $"/api/v1/conversations/{conv.Id}/messages";
+    Assert.Equal(HttpStatusCode.Forbidden,
+                 (await b.Post(url, body)).StatusCode);
+    Assert.Equal(HttpStatusCode.Forbidden,
+                 (await a.Post(url, body)).StatusCode);
+}</pre>
+      <p class="note">WebApplicationFactory + Testcontainers: เปิด PostgreSQL 16 จริงใน Docker ยิง HTTP จริง · 39 ตัว</p>
+    </div>
+  </div>
+  <div class="card soft" style="margin-top:12px;font-size:15.5px">
+    ชื่อเทสต์ผูกกับ business rule (<code>_BR8</code>) จึงไล่ได้ว่ากฎข้อไหนมีเทสต์ · มีเทสต์ IDOR ด้วย: คนนอกห้องอ่านประวัติหรือส่งข้อความไม่ได้ (403)
+  </div>
+  <div class="pg">B7</div>
+</section>
+
+<!-- B8 AI mistakes & limitations -->
+<section class="slide">
+  <div class="bk">BACKUP B8 · ถ้าถูกถาม "AI ทำผิดตรงไหนบ้าง / ระบบมีข้อจำกัดอะไร"</div>
+  <h1>สิ่งที่ตรวจเจอและแก้ กับข้อจำกัดที่รู้อยู่</h1>
+  <div class="cols even">
+    <div class="card">
+      <h3>ตัวอย่างที่ตรวจเจอแล้วแก้ (บันทึกใน decisions.md)</h3>
+      <ul>
+        <li>ในแบบ Domain รับ <code>IFormFile</code> ซึ่งทำให้ Domain ผูกกับ ASP.NET → เปลี่ยนเป็น <code>Stream</code></li>
+        <li>CHECK constraint ของ <code>messages</code> ทำให้ unsend ข้อความ Text ไม่ผ่าน → แก้เงื่อนไขให้รองรับ <code>unsent_at</code></li>
+        <li>หลัง nginx ทุกคนใช้ rate limit ก้อนเดียวกัน (design review เจอ) → ใช้ forwarded headers แยกตาม IP จริง</li>
+        <li>รูปเดียวส่งซ้ำหลายข้อความได้ ทำให้ unsend ลบไฟล์ที่ข้อความอื่นยังใช้ → บังคับ 1 ไฟล์ใช้ได้ครั้งเดียว (409)</li>
+        <li>ฝั่งเว็บ: AI เดา field ของ API ผิด และเมนูข้อความไม่เปิด → เจอตอนทดลองในเบราว์เซอร์จริง</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>ข้อจำกัดที่รู้และยอมรับ</h3>
+      <ul>
+        <li>SignalR รันเซิร์ฟเวอร์เดียว ถ้าขยายหลายเครื่องต้องเพิ่ม backplane เช่น Redis</li>
+        <li>refresh token อยู่ใน localStorage (แลกกับความง่าย)</li>
+        <li>ค้นหาข้อความเป็น <code>ILIKE</code> ภายในห้อง ไม่มี full-text index</li>
+        <li>ไม่มี end-to-end encryption; PIN lock กันคนเปิดเครื่อง แต่ไม่ได้เข้ารหัสข้อมูล</li>
+        <li>ข้อความ System จากเซิร์ฟเวอร์เป็นภาษาไทยเสมอ แม้เปลี่ยน UI เป็นอังกฤษ</li>
+        <li>ชื่อเล่นไม่มี realtime event อุปกรณ์อื่นเห็นหลังโหลดใหม่</li>
+      </ul>
+    </div>
+  </div>
+  <div class="pg">B8</div>
+</section>
+
+</body>
+</html>
