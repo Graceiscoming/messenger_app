@@ -97,6 +97,17 @@
   .shot img { display: block; width: 100%; }
   .cap { font-size: 14px; font-weight: 700; margin: 6px 0 0; text-align: center; }
   .cap small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; }
+
+  /* screen flow with screenshots */
+  .sf { position: absolute; left: 56px; top: 104px; width: 1168px; height: 580px; }
+  .sf svg { position: absolute; inset: 0; overflow: visible; }
+  .sf .n { position: absolute; }
+  .sf .n .lb { font-size: 14.5px; font-weight: 700; margin: 0 0 4px; white-space: nowrap; }
+  .sf .n .lb span { display: inline-block; min-width: 20px; height: 20px; line-height: 20px; text-align: center; border-radius: 999px; background: var(--blue); color: #fff; font-size: 12px; margin-right: 6px; }
+  .sf .n img { display: block; width: 100%; border-radius: 8px; border: 2px solid var(--blue); box-shadow: 0 4px 14px rgba(15,23,42,.14); }
+  .sf .n.main img { border-color: var(--pink); }
+  .sf .n.main .lb span { background: var(--pink); }
+  .foot { position: absolute; left: 56px; right: 56px; bottom: 18px; font-size: 13px; color: var(--ink2); }
 </style>
 </head>
 <body>
@@ -723,31 +734,29 @@
   <div class="pg">14</div>
 </section>
 
-<!-- 15 Screen flow -->
+<!-- 15 Screen flow (screenshots) -->
 <section class="slide">
-  <h1>Screen Flow <small>หน้าจอหลัก → API ที่เรียก</small></h1>
-  <svg width="1168" height="590" viewBox="0 0 1168 590" style="position:absolute;left:56px;top:96px" font-family="Leelawadee UI, Segoe UI, sans-serif">
-    <defs><marker id="fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b9bd5"/></marker></defs>
-    <g font-size="13">
-      <g><rect x="0" y="230" width="170" height="110" rx="12" fill="#fff" stroke="#2563eb" stroke-width="2"/><text x="85" y="262" text-anchor="middle" font-weight="700" font-size="16">เข้าสู่ระบบ / สมัคร</text><text x="85" y="288" text-anchor="middle" fill="#64748b" font-family="Consolas" font-size="11.5">POST /auth/login</text><text x="85" y="306" text-anchor="middle" fill="#64748b" font-family="Consolas" font-size="11.5">POST /auth/register</text><text x="85" y="326" text-anchor="middle" fill="#9d174d" font-size="11.5">(+ หน้าใส่ PIN ถ้าตั้งไว้)</text></g>
-      <g><rect x="250" y="20" width="250" height="150" rx="12" fill="#fff" stroke="#2563eb" stroke-width="2"/><text x="375" y="50" text-anchor="middle" font-weight="700" font-size="16">แท็บแชท (รายการห้อง)</text><text x="375" y="76" text-anchor="middle" fill="#64748b" font-family="Consolas" font-size="11.5">GET /conversations</text><text x="375" y="94" text-anchor="middle" fill="#64748b" font-family="Consolas" font-size="11.5">GET /notes · PUT|DELETE /notes/me</text><text x="375" y="112" text-anchor="middle" fill="#64748b" font-family="Consolas" font-size="11.5">POST /notes/{id}/replies</text><text x="375" y="136" text-anchor="middle" fill="#334155">แถบโน้ต + สร้างกลุ่ม (POST</text><text x="375" y="154" text-anchor="middle" fill="#334155" font-family="Consolas" font-size="11.5">/conversations/group)</text></g>
-      <g><rect x="250" y="210" width="250" height="150" rx="12" fill="#fff" stroke="#2563eb" stroke-width="2"/><text x="375" y="240" text-anchor="middle" font-weight="700" font-size="16">แท็บเพื่อน</text><text x="375" y="268" text-anchor="middle" fill="#64748b" font-family="Consolas" font-size="11.5">GET /friends</text><text x="375" y="286" text-anchor="middle" fill="#64748b" font-family="Consolas" font-size="11.5">DELETE /friends/{id}</text><text x="375" y="304" text-anchor="middle" fill="#64748b" font-family="Consolas" font-size="11.5">POST /users/{id}/block</text><text x="375" y="326" text-anchor="middle" fill="#334155">กดเพื่อน → เปิดห้อง 1:1</text><text x="375" y="344" text-anchor="middle" fill="#64748b" font-family="Consolas" font-size="11.5">POST /conversations/direct</text></g>
-      <g><rect x="250" y="400" width="250" height="150" rx="12" fill="#fff" stroke="#2563eb" stroke-width="2"/><text x="375" y="430" text-anchor="middle" font-weight="700" font-size="16">แท็บเพิ่มเพื่อน</text><text x="375" y="458" text-anchor="middle" fill="#64748b" font-family="Consolas" font-size="11.5">GET /users/search</text><text x="375" y="476" text-anchor="middle" fill="#64748b" font-family="Consolas" font-size="11.5">POST /friends/requests</text><text x="375" y="494" text-anchor="middle" fill="#64748b" font-family="Consolas" font-size="11.5">GET /friends/requests</text><text x="375" y="512" text-anchor="middle" fill="#64748b" font-family="Consolas" font-size="11.5">…/accept · …/decline</text><text x="375" y="530" text-anchor="middle" fill="#64748b" font-family="Consolas" font-size="11.5">DELETE /friends/requests/{id}</text></g>
-      <g><rect x="600" y="120" width="290" height="300" rx="12" fill="#fff" stroke="#db2777" stroke-width="2.5"/><text x="745" y="152" text-anchor="middle" font-weight="700" font-size="17">ห้องแชท</text>
-        <g text-anchor="middle" fill="#64748b" font-family="Consolas" font-size="11.5">
-          <text x="745" y="180">GET /conversations/{id}</text><text x="745" y="198">GET …/{id}/messages?beforeId=</text><text x="745" y="216">POST …/{id}/messages</text><text x="745" y="234">POST /files/images · GET /files/{id}</text><text x="745" y="252">GET /stickers · POST …/{id}/read</text><text x="745" y="270">DELETE /messages/{id} (unsend)</text><text x="745" y="288">PUT|DELETE /messages/{id}/reaction</text><text x="745" y="306">GET …/{id}/messages/search?q=</text><text x="745" y="324">PUT|DELETE …/{id}/pin</text></g>
-        <text x="745" y="350" text-anchor="middle" fill="#334155">realtime: MessageReceived, MessageRead,</text><text x="745" y="367" text-anchor="middle" fill="#334155">MessageUnsent, ReactionChanged,</text><text x="745" y="384" text-anchor="middle" fill="#334155">ConversationChanged, UserTyping</text><text x="745" y="406" text-anchor="middle" fill="#9d174d" font-size="12">ชื่อในห้องใช้ชื่อเล่นถ้าตั้งไว้</text></g>
-      <g><rect x="960" y="20" width="208" height="140" rx="12" fill="#fff" stroke="#2563eb" stroke-width="2"/><text x="1064" y="50" text-anchor="middle" font-weight="700" font-size="15">ข้อมูลกลุ่ม</text><g text-anchor="middle" fill="#64748b" font-family="Consolas" font-size="11"><text x="1064" y="74">PUT /conversations/{id}</text><text x="1064" y="90">PUT …/{id}/avatar</text><text x="1064" y="106">POST|DELETE …/members</text><text x="1064" y="122">PUT …/members/{u}/role</text><text x="1064" y="138">POST …/{id}/leave</text></g></g>
-      <g><rect x="960" y="196" width="208" height="158" rx="12" fill="#fff" stroke="#2563eb" stroke-width="2"/><text x="1064" y="224" text-anchor="middle" font-weight="700" font-size="15">การ์ดโปรไฟล์ผู้อื่น</text><g text-anchor="middle" fill="#64748b" font-family="Consolas" font-size="11"><text x="1064" y="246">POST /conversations/direct</text><text x="1064" y="262" font-size="10.5">PUT|DELETE /users/{id}/nickname</text><text x="1064" y="278">POST /friends/requests</text><text x="1064" y="294">DELETE /friends/{id}</text><text x="1064" y="310">POST|DELETE /users/{id}/block</text></g><text x="1064" y="338" text-anchor="middle" fill="#334155" font-size="12">กดรูป/ชื่อ ได้จากทุกหน้า</text></g>
-      <g><rect x="960" y="380" width="208" height="150" rx="12" fill="#fff" stroke="#2563eb" stroke-width="2"/><text x="1064" y="410" text-anchor="middle" font-weight="700" font-size="15">โปรไฟล์ฉัน / ตั้งค่า</text><g text-anchor="middle" fill="#64748b" font-family="Consolas" font-size="11"><text x="1064" y="434">GET|PUT /users/me</text><text x="1064" y="450">PUT /users/me/avatar</text><text x="1064" y="466">POST /auth/logout</text></g><text x="1064" y="490" text-anchor="middle" fill="#9d174d" font-size="12">ตั้ง PIN, ธีม, ภาษา,</text><text x="1064" y="508" text-anchor="middle" fill="#9d174d" font-size="12">การแจ้งเตือน (ในเครื่อง)</text></g>
-    </g>
-    <g stroke="#5b9bd5" stroke-width="2.2" fill="none" marker-end="url(#fa)">
-      <path d="M170 260 L248 110"/><path d="M170 285 L248 285"/><path d="M170 310 L248 470"/>
-      <path d="M500 100 L598 190"/><path d="M500 300 L598 300"/>
-      <path d="M890 160 L958 100"/><path d="M890 270 L958 270"/><path d="M500 470 C600 520 900 520 958 470" stroke-dasharray="6 4"/>
-    </g>
-    <text x="1168" y="584" text-anchor="end" font-size="12.5" fill="#334155">ทุกหน้า: รับ event realtime ผ่าน SignalR <tspan font-family="Consolas">/hubs/chat</tspan> (FriendRequestReceived, PresenceChanged, NotesChanged, …)</text>
-  </svg>
+  <h1>Screen Flow <small>หน้าจอหลักของแอป (ภาพจากแอปจริง)</small></h1>
+  <div class="sf">
+    <svg width="1168" height="580" viewBox="0 0 1168 580">
+      <defs><marker id="fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b9bd5"/></marker></defs>
+      <g stroke="#5b9bd5" stroke-width="2.2" fill="none" marker-end="url(#fa)">
+        <path d="M202 270 L246 100"/><path d="M202 290 L246 290"/><path d="M202 310 L246 488"/>
+        <path d="M462 100 L526 200"/><path d="M462 290 L526 290"/>
+        <path d="M912 200 L964 100"/><path d="M912 300 L964 290"/>
+        <path d="M462 488 C620 578 880 578 964 488" stroke-dasharray="6 4"/>
+      </g>
+    </svg>
+    <div class="n" style="left:0;top:178px;width:200px"><div class="lb"><span>1</span>เข้าสู่ระบบ / สมัคร</div><img src="screens/1-login.jpg" alt=""></div>
+    <div class="n" style="left:250px;top:0;width:210px"><div class="lb"><span>2</span>แท็บแชท (รายการห้อง)</div><img src="screens/2-chats.jpg" alt=""></div>
+    <div class="n" style="left:250px;top:196px;width:210px"><div class="lb"><span>3</span>แท็บเพื่อน</div><img src="screens/3-friends.jpg" alt=""></div>
+    <div class="n" style="left:250px;top:392px;width:210px"><div class="lb"><span>4</span>แท็บเพิ่มเพื่อน</div><img src="screens/4-add-friend.jpg" alt=""></div>
+    <div class="n main" style="left:530px;top:70px;width:380px"><div class="lb"><span>5</span>ห้องแชท</div><img src="screens/5-chat-room.jpg" alt=""></div>
+    <div class="n" style="left:968px;top:0;width:200px"><div class="lb"><span>6</span>ข้อมูลกลุ่ม</div><img src="screens/6-group-info.jpg" alt=""></div>
+    <div class="n" style="left:968px;top:196px;width:200px"><div class="lb"><span>7</span>การ์ดโปรไฟล์ผู้อื่น</div><img src="screens/7-profile-card.jpg" alt=""></div>
+    <div class="n" style="left:968px;top:392px;width:200px"><div class="lb"><span>8</span>โปรไฟล์ฉัน / ตั้งค่า</div><img src="screens/8-settings.jpg" alt=""></div>
+  </div>
+  <div class="foot">ภาพจากแอปจริงที่รันด้วย <code>docker compose up</code> (บัญชีทดสอบ Alice, Bob, Carol, Dan) · ทุกหน้ารับ event realtime ผ่าน SignalR <code>/hubs/chat</code> · API ของแต่ละหน้าอยู่ในหน้า REST API</div>
   <div class="pg">15</div>
 </section>
 

@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>KubChat – Screen flow (ภาพหน้าจอจริง)</title>
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  :root {
+    --blue: #2563eb; --pink: #db2777; --ink: #0f172a; --ink2: #334155; --muted: #64748b; --line: #cbd5e1;
+    --soft: #f1f5f9; --c4: #1d4ed8; --c4soft: #dbeafe; --ok: #16a34a; --warn: #b45309;
+    --grad: linear-gradient(135deg, #2563eb, #db2777);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #e2e8f0; }
+  body { font-family: "Leelawadee UI", "Segoe UI", Tahoma, sans-serif; color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .slide { position: relative; width: 1280px; height: 720px; margin: 0 auto 24px; background: #fff; overflow: hidden; page-break-after: always; break-after: page; padding: 44px 56px 36px; }
+  @media print { body { background: #fff; } .slide { margin: 0; } }
+  .slide::before { content: ''; position: absolute; left: 0; top: 0; right: 0; height: 6px; background: var(--grad); }
+  .pg { position: absolute; right: 28px; bottom: 16px; color: #94a3b8; font-size: 15px; }
+  .brand { position: absolute; left: 56px; bottom: 16px; color: #94a3b8; font-size: 13px; letter-spacing: .3px; }
+  h1 { margin: 0 0 6px; font-size: 38px; font-weight: 700; letter-spacing: -.3px; }
+  h1 small { font-size: 20px; color: var(--muted); font-weight: 600; margin-left: 10px; }
+  .sub { color: var(--muted); font-size: 17px; margin: 0 0 18px; }
+  h3 { margin: 0 0 8px; font-size: 19px; }
+  p, li { font-size: 17px; line-height: 1.45; }
+  ul { margin: 6px 0; padding-left: 22px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .card { border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; background: #fff; }
+  .card.soft { background: var(--soft); border-color: transparent; }
+  .tag { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; }
+  .tag.min { background: #dcfce7; color: #166534; } .tag.ext { background: #e0e7ff; color: #3730a3; } .tag.cli { background: #fce7f3; color: #9d174d; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; vertical-align: top; }
+  code, .mono { font-family: "Cascadia Mono", Consolas, monospace; font-size: .92em; }
+  .check li { list-style: none; position: relative; }
+  .check li::before { content: '✔'; position: absolute; left: -22px; color: var(--ok); font-weight: 700; }
+
+  /* title */
+  .title { padding: 0; background: radial-gradient(circle at 18% 25%, rgba(255,255,255,.18), transparent 40%), var(--grad); color: #fff; }
+  .title::before { display: none; }
+  .title .inner { position: absolute; left: 90px; top: 150px; right: 90px; }
+  .title img { width: 150px; height: 150px; object-fit: contain; filter: drop-shadow(0 10px 24px rgba(0,0,0,.25)); }
+  .title h1 { font-size: 74px; margin: 18px 0 4px; letter-spacing: -1px; }
+  .title .t2 { font-size: 30px; opacity: .95; }
+  .title .t3 { margin-top: 34px; font-size: 20px; opacity: .9; line-height: 1.6; }
+  .title .members { position: absolute; right: 90px; top: 150px; width: 400px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.35); border-radius: 18px; padding: 22px 26px; }
+  .title .members h2 { margin: 0 0 12px; font-size: 28px; }
+  .title .members ol { margin: 0; padding-left: 24px; }
+  .title .members li { font-size: 20px; line-height: 1.75; }
+  .title .members li span { opacity: .8; margin-left: 8px; font-family: Consolas, monospace; font-size: 18px; }
+  .title .pg, .title .brand { color: rgba(255,255,255,.7); }
+
+  /* use case text */
+  .uct { font-size: 14.5px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .uct th { width: 120px; background: var(--soft); padding: 6px 10px; font-weight: 700; border-bottom: 1px solid var(--line); }
+  .uct td { padding: 6px 10px; border-bottom: 1px solid var(--line); line-height: 1.4; }
+  .uct tr:last-child th, .uct tr:last-child td { border-bottom: 0; }
+  .uct .head th { background: var(--blue); color: #fff; font-size: 16px; }
+  .uct ol { margin: 0; padding-left: 18px; } .uct li { font-size: 14.5px; line-height: 1.4; }
+
+  /* api tables */
+  .api { font-size: 13.2px; }
+  .api th { background: var(--ink); color: #fff; padding: 6px 8px; font-size: 13.5px; }
+  .api td { padding: 3.5px 8px; border-bottom: 1px solid #e2e8f0; line-height: 1.32; }
+  .api tr:nth-child(even) td { background: #f8fafc; }
+  .api td:first-child { white-space: nowrap; }
+  .api .m + .m { margin-left: 3px; }
+  .api .grp td { background: #eef2ff !important; font-weight: 700; color: #3730a3; padding: 4px 8px; }
+  .m { display: inline-block; min-width: 58px; text-align: center; padding: 1px 6px; border-radius: 6px; font-weight: 700; font-size: 12px; color: #fff; font-family: Consolas, monospace; }
+  .GET { background: #16a34a; } .POST { background: #2563eb; } .PUT { background: #d97706; } .DELETE { background: #dc2626; } .PATCH { background: #7c3aed; }
+  .ui { color: #9d174d; font-size: 12.5px; }
+
+  /* data dictionary */
+  .dd { font-size: 13.4px; }
+  .dd th { background: #1e3a8a; color: #fff; padding: 5px 8px; }
+  .dd td { padding: 4px 8px; border-bottom: 1px solid #e2e8f0; line-height: 1.3; }
+  .dd .tbl td { background: #dbeafe; font-weight: 700; color: #1e3a8a; }
+  .dd td:first-child { white-space: nowrap; font-family: Consolas, monospace; font-size: 12.5px; }
+  .dd td:last-child { color: #475569; white-space: nowrap; }
+
+  /* ERD */
+  .erd { position: absolute; left: 30px; top: 112px; right: 30px; bottom: 34px; }
+  .erd svg.links { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .t { position: absolute; width: 228px; background: #fff; border-radius: 8px; box-shadow: 0 2px 8px rgba(15,23,42,.14); border: 1px solid #cbd5e1; font-size: 11.6px; z-index: 1; }
+  .t .h { background: #3b6597; color: #fff; font-weight: 700; padding: 5px 9px; border-radius: 8px 8px 0 0; font-family: Consolas, monospace; font-size: 13px; }
+  .t .h.stub { background: #94a3b8; }
+  .t .r { display: flex; justify-content: space-between; gap: 6px; padding: 2.5px 9px; border-top: 1px solid #eef2f7; font-family: Consolas, monospace; }
+  .t .r span:last-child { color: #64748b; white-space: nowrap; }
+  .t .r .nn { color: #0f172a; background: #e2e8f0; border-radius: 3px; padding: 0 3px; margin-left: 3px; font-size: 10px; }
+  .t .r b { font-weight: 700; }
+  .t .r .k { color: #b45309; }
+  .t .r .f { color: #2563eb; }
+
+  /* screen flow */
+  .shot { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; box-shadow: 0 6px 18px rgba(15,23,42,.12); background: #0f172a; }
+  .shot img { display: block; width: 100%; }
+  .cap { font-size: 14px; font-weight: 700; margin: 6px 0 0; text-align: center; }
+  .cap small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; }
+  .sf { position: absolute; left: 56px; top: 104px; width: 1168px; height: 580px; }
+  .sf svg { position: absolute; inset: 0; overflow: visible; }
+  .sf .n { position: absolute; }
+  .sf .n .lb { font-size: 14.5px; font-weight: 700; margin: 0 0 4px; white-space: nowrap; }
+  .sf .n .lb span { display: inline-block; min-width: 20px; height: 20px; line-height: 20px; text-align: center; border-radius: 999px; background: var(--blue); color: #fff; font-size: 12px; margin-right: 6px; }
+  .sf .n img { display: block; width: 100%; border-radius: 8px; border: 2px solid var(--blue); box-shadow: 0 4px 14px rgba(15,23,42,.14); }
+  .sf .n.main img { border-color: var(--pink); }
+  .sf .n.main .lb span { background: var(--pink); }
+  .foot { position: absolute; left: 56px; right: 56px; bottom: 18px; font-size: 13px; color: var(--ink2); }
+</style>
+</head>
+<body>
+
+<section class="slide">
+  <h1>Screen Flow <small>หน้าจอหลักของแอป (ภาพจากแอปจริง)</small></h1>
+  <div class="sf">
+    <svg width="1168" height="580" viewBox="0 0 1168 580">
+      <defs><marker id="fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b9bd5"/></marker></defs>
+      <g stroke="#5b9bd5" stroke-width="2.2" fill="none" marker-end="url(#fa)">
+        <path d="M202 270 L246 100"/><path d="M202 290 L246 290"/><path d="M202 310 L246 488"/>
+        <path d="M462 100 L526 200"/><path d="M462 290 L526 290"/>
+        <path d="M912 200 L964 100"/><path d="M912 300 L964 290"/>
+        <path d="M462 488 C620 578 880 578 964 488" stroke-dasharray="6 4"/>
+      </g>
+    </svg>
+    <div class="n" style="left:0;top:178px;width:200px"><div class="lb"><span>1</span>เข้าสู่ระบบ / สมัคร</div><img src="screens/1-login.jpg" alt=""></div>
+    <div class="n" style="left:250px;top:0;width:210px"><div class="lb"><span>2</span>แท็บแชท (รายการห้อง)</div><img src="screens/2-chats.jpg" alt=""></div>
+    <div class="n" style="left:250px;top:196px;width:210px"><div class="lb"><span>3</span>แท็บเพื่อน</div><img src="screens/3-friends.jpg" alt=""></div>
+    <div class="n" style="left:250px;top:392px;width:210px"><div class="lb"><span>4</span>แท็บเพิ่มเพื่อน</div><img src="screens/4-add-friend.jpg" alt=""></div>
+    <div class="n main" style="left:530px;top:70px;width:380px"><div class="lb"><span>5</span>ห้องแชท</div><img src="screens/5-chat-room.jpg" alt=""></div>
+    <div class="n" style="left:968px;top:0;width:200px"><div class="lb"><span>6</span>ข้อมูลกลุ่ม</div><img src="screens/6-group-info.jpg" alt=""></div>
+    <div class="n" style="left:968px;top:196px;width:200px"><div class="lb"><span>7</span>การ์ดโปรไฟล์ผู้อื่น</div><img src="screens/7-profile-card.jpg" alt=""></div>
+    <div class="n" style="left:968px;top:392px;width:200px"><div class="lb"><span>8</span>โปรไฟล์ฉัน / ตั้งค่า</div><img src="screens/8-settings.jpg" alt=""></div>
+  </div>
+  <div class="foot">ภาพจากแอปจริงที่รันด้วย <code>docker compose up</code> (บัญชีทดสอบ Alice, Bob, Carol, Dan) · ทุกหน้ารับ event realtime ผ่าน SignalR <code>/hubs/chat</code> · API ของแต่ละหน้าอยู่ในหน้า REST API</div>
+</section>
+
+</body>
+</html>
