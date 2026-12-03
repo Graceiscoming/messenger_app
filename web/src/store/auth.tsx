@@ -1,3 +1,8 @@
+// ============================================================================
+// store/auth.tsx — AuthProvider เก็บสถานะการล็อกอิน (loading / authed / anon) และข้อมูลผู้ใช้ปัจจุบัน
+// - ตอนเปิดเว็บถ้ามี refresh token ใน localStorage จะเรียก refreshSession() เพื่อกู้ session อัตโนมัติ
+// - ตอน logout จะเรียก POST /auth/logout เพิกถอน token + ล้าง React Query cache และ blob รูปภาพทั้งหมด
+// ============================================================================
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import type { AuthResultDto, UserDto } from '../types/api'

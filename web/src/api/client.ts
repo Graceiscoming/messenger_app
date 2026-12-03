@@ -1,3 +1,12 @@
+// ============================================================================
+// api/client.ts — ตัวกลางยิง REST API (/api/v1) ฝั่ง Frontend (Presentation Layer)
+// หน้าที่หลัก:
+//  1) เก็บ Access Token ใน memory เท่านั้น และเก็บ Refresh Token ใน localStorage
+//  2) แนบ Header "Authorization: Bearer <token>" ให้อัตโนมัติทุก request
+//  3) เมื่อเจอ 401 จะเรียก POST /auth/refresh แบบ single-flight (ยิงพร้อมกันหลายตัวจะรอแค่รอบเดียว)
+//     และรองรับกรณีอีกแท็บหมุน token ไปก่อนหน้าแล้ว จากนั้นยิง request เดิมซ้ำให้อัตโนมัติ
+//  4) แปลง ProblemDetails จาก API เป็น ApiError พร้อมข้อความภาษาไทย
+// ============================================================================
 import { translate } from '../i18n'
 import type { AuthResultDto, ProblemDetails } from '../types/api'
 
@@ -114,6 +123,7 @@ export async function refreshSession(): Promise<AuthResultDto | null> {
   return o.kind === 'ok' ? o.data : null
 }
 
+// ยิง fetch พร้อมแนบ JWT; ถ้าเจอ 401 จะรีเฟรช token ให้อัตโนมัติแล้วยิงซ้ำ 1 ครั้ง (ถ้า refresh ถูกปฏิเสธจะเด้งออกหน้า login)
 async function authedFetch(url: string, init: RequestInit, auth: boolean): Promise<Response> {
   const run = () => {
     const headers = new Headers(init.headers)

@@ -1,3 +1,8 @@
+// ============================================================================
+// FriendService.cs — Domain Service จัดการระบบเพื่อนและคำขอเพื่อน (UC-03, UC-04, UC-05)
+// บังคับกฎสำคัญ: BR-2 (คุย 1:1 เฉพาะเพื่อน/ไม่บล็อก), BR-3 (1 คู่ผู้ใช้มีได้ 1 friendship),
+//                BR-5 (ลบเพื่อนแล้วห้อง 1:1 เหลือเป็น read-only)
+// ============================================================================
 using Messenger.Domain.Abstractions;
 using Messenger.Domain.Dtos;
 using Messenger.Domain.Entities;
@@ -24,6 +29,8 @@ internal sealed class FriendService(
         return await SendRequestAsync(me, target.Id, ct);
     }
 
+    // ส่งคำขอเพื่อน: ห้ามส่งหาตัวเอง (400), ห้ามถ้ามีบล็อก (403), เป็นเพื่อน/ขอค้างแล้ว (409)
+    // กรณีพิเศษ: ถ้าอีกฝ่ายเคยส่งคำขอมาหาเราอยู่แล้ว → ยอมรับเป็นเพื่อนให้อัตโนมัติทันที
     public async Task<FriendshipDto> SendRequestAsync(Guid me, Guid target, CancellationToken ct = default)
     {
         if (me == target) throw new ValidationException("userId", "You cannot send a friend request to yourself.");
@@ -56,6 +63,7 @@ internal sealed class FriendService(
         return dto;
     }
 
+    // ยอมรับคำขอเพื่อน (เฉพาะผู้รับคำขอเท่านั้น) → เปลี่ยนเป็น Accepted + สร้างห้อง 1:1 อัตโนมัติ + แจ้ง realtime
     public async Task AcceptAsync(Guid me, Guid friendshipId, CancellationToken ct = default)
     {
         var friendship = await friendships.FindByIdAsync(friendshipId, ct)
@@ -70,6 +78,7 @@ internal sealed class FriendService(
         await AcceptCoreAsync(friendship, ct);
     }
 
+    // ปฏิเสธคำขอ (เฉพาะผู้รับ) → ลบ record คำขอทิ้งจาก DB
     public async Task DeclineAsync(Guid me, Guid friendshipId, CancellationToken ct = default)
     {
         var friendship = await friendships.FindByIdAsync(friendshipId, ct)
@@ -83,6 +92,7 @@ internal sealed class FriendService(
         await uow.SaveChangesAsync(ct);
     }
 
+    // ยกเลิกคำขอที่ตัวเองส่งไป (เฉพาะผู้ส่ง) → ลบ record คำขอทิ้งจาก DB
     public async Task CancelAsync(Guid me, Guid friendshipId, CancellationToken ct = default)
     {
         var friendship = await friendships.FindByIdAsync(friendshipId, ct)
@@ -96,6 +106,8 @@ internal sealed class FriendService(
         await uow.SaveChangesAsync(ct);
     }
 
+    // ลบเพื่อน (BR-5): ลบ record ใน friendships แต่คงห้องแชท 1:1 และประวัติไว้ (สถานะ isReadOnly จะกลายเป็น true)
+    // แล้วแจ้ง FriendRemoved + ConversationChanged ผ่าน SignalR ให้ทั้งสองฝ่ายอัปเดตหน้าจอทันที
     public async Task RemoveFriendAsync(Guid me, Guid friendId, CancellationToken ct = default)
     {
         var friendship = await friendships.FindBetweenAsync(me, friendId, ct);

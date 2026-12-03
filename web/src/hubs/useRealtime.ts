@@ -1,3 +1,10 @@
+// ============================================================================
+// hubs/useRealtime.ts — React Hook ที่เชื่อม SignalR 1 ครั้งเมื่อล็อกอิน
+// รับ SignalR Event ครบทั้ง 11 ตัวจาก Server แล้วอัปเดต React Query Cache ทันทีแบบเฉพาะจุด
+// (MessageReceived, MessageUnsent, ReactionChanged, MessageRead, ConversationChanged,
+//  FriendRequestReceived, FriendRequestAccepted, FriendRemoved, NotesChanged, PresenceChanged, UserTyping)
+// และเมื่อเชื่อมต่อใหม่หลังเน็ตหลุด (onreconnected) จะ refetch ข้อมูลสำคัญเพื่อเก็บตก event ที่พลาดไป
+// ============================================================================
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'

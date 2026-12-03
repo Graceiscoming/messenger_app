@@ -1,3 +1,7 @@
+// ============================================================================
+// LocalFileStore.cs — จัดเก็บ/อ่าน/ลบไฟล์รูปจริงบนดิสก์ (Docker volume /data/uploads)
+// มีฟังก์ชัน Resolve() ตรวจสอบชื่อไฟล์และ path เพื่อป้องกันช่องโหว่ Path Traversal (เช่น ../)
+// ============================================================================
 using Messenger.Domain.Abstractions;
 using Messenger.Domain.Exceptions;
 using Messenger.Domain.Options;

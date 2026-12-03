@@ -1,3 +1,9 @@
+// ============================================================================
+// ConversationService.cs — Domain Service จัดการห้องแชท 1:1, กลุ่มสนทนา (UC-09),
+// Read Receipt (BR-11) และการปักหมุดข้อความ (UC-15, BR-13)
+// กฎสำคัญ: BR-4 (1 คู่ = 1 ห้อง 1:1), BR-6 (สร้างกลุ่ม ≥ 2 คน, เพิ่มได้เฉพาะเพื่อน),
+//          BR-7 (สิทธิ์ Owner/Admin, Owner ออก → โอนสิทธิ์ให้สมาชิกที่เก่าที่สุดอัตโนมัติ)
+// ============================================================================
 using Messenger.Domain.Abstractions;
 using Messenger.Domain.Dtos;
 using Messenger.Domain.Entities;
@@ -30,6 +36,8 @@ internal sealed class ConversationService(
         throw new ForbiddenException("You are not a member of this conversation.");
     }
 
+    // เปิดหรือสร้างห้อง 1:1 (BR-4): ใช้ DirectKey = "idเล็ก_idใหญ่" เพื่อรับประกันว่า 1 คู่มีได้ห้องเดียว
+    // ถ้ามีห้องเดิมอยู่แล้วเปิดอ่านได้แม้ลบเพื่อนไปแล้ว (BR-5) แต่ถ้าจะสร้างห้องใหม่ต้องยังเป็นเพื่อนกัน
     public async Task<ConversationDto> GetOrCreateDirectAsync(Guid me, Guid friendId, CancellationToken ct = default)
     {
         if (me == friendId) throw new ValidationException("friendId", "Cannot open a conversation with yourself.");
@@ -53,6 +61,8 @@ internal sealed class ConversationService(
         return await GetAsync(me, conversation.Id, ct);
     }
 
+    // สร้างกลุ่ม (BR-6): ต้องเลือกเพื่อนอย่างน้อย 1 คน (รวมผู้สร้าง ≥ 2 คน) ทุกคนต้องเป็นเพื่อนของผู้สร้าง
+    // ผู้สร้างได้สิทธิ์ Owner อัตโนมัติ + สร้าง System message "X สร้างกลุ่ม" + อัปเดต SignalR group
     public async Task<ConversationDto> CreateGroupAsync(Guid me, CreateGroupDto dto, CancellationToken ct = default)
     {
         Rules.GroupName(dto.Name);
@@ -152,6 +162,8 @@ internal sealed class ConversationService(
         await FinishAsync(conversation, Array.Empty<Guid>(), new[] { target }, new[] { system }, ct);
     }
 
+    // ออกจากกลุ่ม (BR-7): ใช้ soft-leave (ตั้ง LeftAt เพื่อเก็บประวัติแชท)
+    // ถ้าคนที่ออกเป็น Owner → โอนตำแหน่ง Owner ให้สมาชิกที่อยู่นานที่สุด (JoinedAt เก่าสุด) อัตโนมัติ
     public async Task LeaveAsync(Guid me, Guid id, CancellationToken ct = default)
     {
         var conversation = await conversations.FindByIdWithMembersAsync(id, ct)
@@ -182,6 +194,7 @@ internal sealed class ConversationService(
         await FinishAsync(conversation, Array.Empty<Guid>(), new[] { me }, systems, ct);
     }
 
+    // เปลี่ยนบทบาทสมาชิก (เฉพาะ Owner เท่านั้น, BR-7): ตั้งเป็น Admin/Member หรือโอนสิทธิ์ Owner (Owner เดิมจะเป็น Admin)
     public async Task SetRoleAsync(Guid me, Guid id, Guid target, MemberRole role, CancellationToken ct = default)
     {
         var conversation = await conversations.FindByIdWithMembersAsync(id, ct)
@@ -218,6 +231,7 @@ internal sealed class ConversationService(
         await FinishAsync(conversation, Array.Empty<Guid>(), Array.Empty<Guid>(), new[] { system }, ct);
     }
 
+    // บันทึก "อ่านแล้ว" (BR-11): เลื่อน last_read_message_id ไปข้างหน้าเท่านั้น (ไม่ย้อนกลับ) แล้วแจ้ง MessageRead
     public async Task MarkReadAsync(Guid me, Guid id, long messageId, CancellationToken ct = default)
     {
         var conversation = await conversations.FindByIdWithMembersAsync(id, ct)
@@ -239,6 +253,8 @@ internal sealed class ConversationService(
     public Task<bool> IsMemberAsync(Guid me, Guid id, CancellationToken ct = default)
         => conversations.IsActiveMemberAsync(id, me, ct);
 
+    // ปักหมุดข้อความ (BR-13): ห้องละ 1 ข้อความ (ปักใหม่ = แทนที่), ห้ามปัก System หรือข้อความที่ unsend แล้ว
+    // สิทธิ์: ห้องกลุ่ม = Owner/Admin เท่านั้น, ห้อง 1:1 = สมาชิกทั้งสองคนขณะที่ห้องยังไม่ read-only
     public async Task<ConversationDto> PinAsync(Guid me, Guid id, long messageId, CancellationToken ct = default)
     {
         var conversation = await LoadForPinAsync(me, id, ct);

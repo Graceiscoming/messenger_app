@@ -1,3 +1,9 @@
+// ============================================================================
+// ExceptionHandlingMiddleware.cs — ดักจับ Domain Exception ทั้งระบบแล้วแปลงเป็น
+// RFC 7807 ProblemDetails (application/problem+json) ทำให้ Controller สะอาดไม่ต้อง try/catch เอง
+// Mapping: ValidationException→400, UnauthorizedException→401, ForbiddenException→403,
+//          NotFoundException→404, ConflictException→409, PayloadTooLargeException→413, อื่นๆ→500
+// ============================================================================
 using System.Text.Json;
 using Messenger.Domain.Exceptions;
 using Microsoft.AspNetCore.Mvc;
@@ -21,6 +27,7 @@ public sealed class ExceptionHandlingMiddleware(RequestDelegate next, ILogger<Ex
         }
         catch (Exception ex) when (!context.Response.HasStarted)
         {
+            // แปลง Exception เป็น HTTP status code + JSON ProblemDetails พร้อมแนบ traceId ไว้ไล่ log
             var problem = Map(ex);
             if (problem.Status >= 500) logger.LogError(ex, "Unhandled exception");
             problem.Extensions["traceId"] = context.TraceIdentifier;

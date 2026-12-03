@@ -1,3 +1,9 @@
+// ============================================================================
+// MessengerDbContext.cs — Data Access Layer (EF Core 8 + PostgreSQL 16)
+// รวม DbSet ทั้ง 13 ตาราง และ implement IUnitOfWork ของ Domain:
+//  - SaveChangesAsync: ดักจับ Postgres unique violation (SQLState 23505) → โยน ConflictException (409)
+//  - ExecuteInTransactionAsync: รันหลายคำสั่ง (เช่น insert message + update last_message_id) ใน transaction เดียวกัน
+// ============================================================================
 using Messenger.Domain.Abstractions;
 using Messenger.Domain.Entities;
 using Messenger.Domain.Exceptions;
@@ -25,6 +31,7 @@ public sealed class MessengerDbContext(DbContextOptions<MessengerDbContext> opti
     protected override void OnModelCreating(ModelBuilder modelBuilder)
         => modelBuilder.ApplyConfigurationsFromAssembly(typeof(MessengerDbContext).Assembly);
 
+    // บันทึกการเปลี่ยนแปลงลง PostgreSQL; ถ้าชน unique constraint (เช่น username/direct_key ซ้ำ) แปลงเป็น 409 Conflict
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
         try
@@ -40,6 +47,7 @@ public sealed class MessengerDbContext(DbContextOptions<MessengerDbContext> opti
     // NOTE: EnableRetryOnFailure is deliberately NOT configured. The work delegate mutates tracked entities and is
     // not safe to re-run, so the execution strategy here is the non-retrying default; it is still required
     // by EF for user-initiated transactions when a retrying strategy is ever configured.
+    // รันงานหลายขั้นตอนแบบ Atomic Transaction (ถ้าพังกลางทางจะ Rollback ทั้งหมด)
     public async Task ExecuteInTransactionAsync(Func<CancellationToken, Task> work, CancellationToken ct = default)
     {
         if (Database.CurrentTransaction is not null)

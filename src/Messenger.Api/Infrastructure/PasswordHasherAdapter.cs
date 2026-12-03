@@ -1,3 +1,7 @@
+// ============================================================================
+// PasswordHasherAdapter.cs — ห่อ PasswordHasher ของ ASP.NET Core Identity (PBKDF2 + random salt)
+// เพื่อ implement IPasswordHasher ของ Domain โดยไม่ให้ Domain ต้องอ้างอิง ASP.NET Identity
+// ============================================================================
 using Messenger.Domain.Abstractions;
 using Messenger.Domain.Entities;
 using Microsoft.AspNetCore.Identity;

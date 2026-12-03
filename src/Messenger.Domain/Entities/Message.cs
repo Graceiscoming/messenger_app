@@ -1,3 +1,7 @@
+// ============================================================================
+// Message.cs — Domain Entity ของข้อความ (Text / Image / Sticker / System)
+// คุมกฎ Unsend (BR-8, BR-9) และจัดการรายการ Reaction ของข้อความ (BR-12) ผ่าน backing field _reactions
+// ============================================================================
 using Messenger.Domain.Enums;
 
 namespace Messenger.Domain.Entities;

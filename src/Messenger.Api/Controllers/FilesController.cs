@@ -1,3 +1,8 @@
+// ============================================================================
+// FilesController.cs — REST API อัปโหลดและดาวน์โหลดรูปภาพ (/api/v1/files/*) 2 endpoints
+// POST /images → ตรวจ magic bytes & ขนาด ≤ 5 MB แล้วคืน attachmentId (ใช้แนบกับข้อความ)
+// GET /{attachmentId} → ตรวจสิทธิ์ก่อนส่งไฟล์ (ต้องเป็นผู้ส่ง, สมาชิกห้อง, หรือเป็นรูปโปรไฟล์/กลุ่ม)
+// ============================================================================
 using Messenger.Domain.Dtos;
 using Messenger.Domain.Services;
 using Microsoft.AspNetCore.Mvc;

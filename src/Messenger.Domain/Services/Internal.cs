@@ -1,3 +1,10 @@
+// ============================================================================
+// Internal.cs — ตัวช่วยภายใน Domain Layer:
+//  1) Mapper                 : แปลง Entity → DTO (ซ่อนเนื้อหา/รูป/reaction อัตโนมัติเมื่อ IsUnsent = true ตาม BR-9)
+//  2) Rules                  : ตรวจรูปแบบ input (username 3-20, password ≥ 8, displayName/groupName ≤ 50, note ≤ 60)
+//  3) SystemText             : สร้างข้อความระบบภาษาไทยในกลุ่ม (เช่น "X สร้างกลุ่ม")
+//  4) ConversationDtoBuilder : ประกอบ ConversationDto เฉพาะรายบุคคล (คำนวณ isReadOnly และ unreadCount)
+// ============================================================================
 using System.Text.RegularExpressions;
 using Messenger.Domain.Abstractions;
 using Messenger.Domain.Dtos;

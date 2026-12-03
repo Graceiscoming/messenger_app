@@ -1,3 +1,7 @@
+// ============================================================================
+// ImageInspector.cs — ตรวจสอบชนิดไฟล์รูปจาก "เนื้อไฟล์จริง" (Magic Bytes) ไม่เชื่อนามสกุล/Content-Type
+// รองรับเฉพาะ JPEG, PNG, GIF, WebP และอ่านขนาดกว้าง×สูง (width/height) จาก header ของรูปโดยตรง
+// ============================================================================
 using Messenger.Domain.Abstractions;
 
 namespace Messenger.Api.Infrastructure;

@@ -1,3 +1,8 @@
+// ============================================================================
+// Program.cs — จุดเริ่มต้นของ Messenger API (Composition Root)
+// ทำหน้าที่: ผูก DI ครบทั้ง 3 Layer (Api → Domain ← Data), ตั้งค่า JWT Auth,
+// Rate Limit, CORS, SignalR, Swagger และเรียงลำดับ HTTP Middleware Pipeline
+// ============================================================================
 using System.Net;
 using System.Text;
 using System.Text.Json;
@@ -23,7 +28,7 @@ const long MaxRequestBytes = 8 * 1024 * 1024; // > 5 MB image limit + multipart 
 var builder = WebApplication.CreateBuilder(args);
 var config = builder.Configuration;
 
-// ---- Options (fail fast on a weak JWT key) ----
+// ---- 1. โหลดและตรวจสอบค่า Config (fail fast ถ้าคีย์ JWT อ่อนหรือใช้คีย์ dev บน Production) ----
 var jwt = config.GetSection(JwtOptions.SectionName).Get<JwtOptions>() ?? new JwtOptions();
 if (string.IsNullOrEmpty(jwt.Key) || jwt.Key.Length < 32)
     throw new InvalidOperationException("Jwt:Key must be configured and at least 32 characters long (set the Jwt__Key environment variable).");
@@ -36,7 +41,9 @@ builder.Services.Configure<JwtOptions>(config.GetSection(JwtOptions.SectionName)
 builder.Services.Configure<StorageOptions>(config.GetSection(StorageOptions.SectionName));
 builder.Services.Configure<AuthOptions>(config.GetSection(AuthOptions.SectionName));
 
-// ---- Layers ----
+// ---- 2. ลงทะเบียน Service ของแต่ละ Layer (Dependency Inversion) ----
+// AddDomain = Business logic (Services), AddData = EF Core + Repositories (PostgreSQL)
+// ที่เหลือคือ Adapter ฝั่ง Api ที่ implement interface ของ Domain (IClock, ITokenService, IRealtimeNotifier ฯลฯ)
 var connectionString = config.GetConnectionString("Default")
     ?? throw new InvalidOperationException("ConnectionStrings:Default is not configured.");
 builder.Services.AddDomain();
@@ -51,7 +58,7 @@ builder.Services.AddSingleton<PresenceTracker>();
 builder.Services.AddSingleton<IPresenceTracker>(sp => sp.GetRequiredService<PresenceTracker>());
 builder.Services.AddSingleton<IRealtimeNotifier, SignalRNotifier>();
 
-// ---- MVC / JSON ----
+// ---- 3. ตั้งค่า Controllers, JSON (camelCase + enum เป็น string) และ Validation Error แบบ ProblemDetails ----
 builder.Services.AddControllers()
     .AddJsonOptions(o =>
     {
@@ -78,10 +85,13 @@ builder.Services.AddControllers()
         };
     });
 
+// จำกัดขนาด request body ไว้ที่ 8 MB เพื่อปล่อยให้ Domain ตรวจและคืน 413 เองสำหรับไฟล์ขนาด 5–8 MB
 builder.Services.Configure<FormOptions>(o => o.MultipartBodyLengthLimit = MaxRequestBytes);
 builder.WebHost.ConfigureKestrel(o => o.Limits.MaxRequestBodySize = MaxRequestBytes);
 
-// ---- Auth ----
+// ---- 4. ตั้งค่า JWT Authentication & Authorization ----
+// ทุก endpoint บังคับต้องมี JWT เป็นค่าเริ่มต้น (FallbackPolicy) ยกเว้น action ที่ติด [AllowAnonymous]
+// สำหรับ SignalR WebSocket (ส่ง Header ไม่ได้) จะอ่าน JWT จาก query string ?access_token=... แทน
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(o =>
@@ -114,7 +124,8 @@ builder.Services.AddAuthorization(o =>
     o.FallbackPolicy = new Microsoft.AspNetCore.Authorization.AuthorizationPolicyBuilder()
         .RequireAuthenticatedUser().Build());
 
-// ---- Forwarded headers (behind nginx / reverse proxy) ----
+// ---- 5. Forwarded Headers (สำคัญเมื่อรันหลัง nginx reverse proxy) ----
+// อ่าน X-Forwarded-For เพื่อรู้ IP จริงของ client ทำให้ Rate Limiter นับแยกต่อผู้ใช้ ไม่นับรวมเป็น IP ของ nginx
 builder.Services.Configure<ForwardedHeadersOptions>(o =>
 {
     o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
@@ -130,7 +141,7 @@ builder.Services.Configure<ForwardedHeadersOptions>(o =>
     }
 });
 
-// ---- Rate limiting (auth endpoints) ----
+// ---- 6. Rate Limiting สำหรับ Auth Endpoints (ค่าเริ่มต้น 20 ครั้ง/นาที/IP → เกินคืน 429 ProblemDetails) ----
 var authPerMinute = config.GetValue("RateLimit:AuthPerMinute", 20);
 builder.Services.AddRateLimiter(o =>
 {
@@ -156,7 +167,7 @@ builder.Services.AddRateLimiter(o =>
     };
 });
 
-// ---- CORS ----
+// ---- 7. CORS, SignalR และ Swagger ----
 var origins = config.GetSection("Cors:Origins").Get<string[]>() ?? Array.Empty<string>();
 builder.Services.AddCors(o => o.AddDefaultPolicy(p =>
 {
@@ -193,9 +204,13 @@ builder.Services.AddSwaggerGen(c =>
 
 var app = builder.Build();
 
+// ถ้ารันใน Docker (RunMigrations=true) จะ apply EF Core migrations อัตโนมัติตอนเปิดเซิร์ฟเวอร์
 if (config.GetValue("RunMigrations", false))
     await app.Services.MigrateDatabaseAsync();
 
+// ---- ลำดับ HTTP Middleware Pipeline ----
+// ForwardedHeaders → (HTTPS) → ExceptionHandlingMiddleware → X-Content-Type-Options → (Swagger dev-only)
+// → CORS → RateLimiter → Authentication → Authorization → Controllers & SignalR Hub (/hubs/chat)
 app.UseForwardedHeaders();
 if (!app.Environment.IsDevelopment() && config.GetValue("Https:Enabled", false))
 {

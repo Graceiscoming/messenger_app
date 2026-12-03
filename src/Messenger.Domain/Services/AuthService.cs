@@ -1,3 +1,8 @@
+// ============================================================================
+// AuthService.cs — Domain Service จัดการระบบยืนยันตัวตน (UC-01, UC-02, BR-1)
+// ครอบคลุม: สมัครสมาชิก, ล็อกอินพร้อมล็อกบัญชีเมื่อผิดครบ 5 ครั้ง (5 นาที),
+//           หมุน Refresh Token ทุกครั้งที่ใช้ (Token Rotation) และ Logout (เพิกถอน token)
+// ============================================================================
 using Messenger.Domain.Abstractions;
 using Messenger.Domain.Dtos;
 using Messenger.Domain.Entities;
@@ -17,6 +22,7 @@ internal sealed class AuthService(
     IOptions<DomainOptions.JwtOptions> jwt,
     IOptions<DomainOptions.AuthOptions> auth) : IAuthService
 {
+    // สมัครสมาชิก: ตรวจรูปแบบ username/displayName/password → ตรวจชื่อซ้ำ (case-insensitive) → แฮชรหัสผ่าน → ออก token ทันที
     public async Task<AuthResultDto> RegisterAsync(RegisterDto dto, CancellationToken ct = default)
     {
         Rules.Username(dto.Username);          // BR-1
@@ -34,6 +40,7 @@ internal sealed class AuthService(
         return result;
     }
 
+    // เข้าสู่ระบบ: เช็กล็อกเอาต์ → ตรวจรหัสผ่าน (ผิดสะสมครบ 5 ครั้ง ล็อก 5 นาที) → สำเร็จรีเซ็ตตัวนับแล้วออก JWT + Refresh Token
     public async Task<AuthResultDto> LoginAsync(LoginDto dto, CancellationToken ct = default)
     {
         const string invalid = "Invalid username or password.";
@@ -60,6 +67,7 @@ internal sealed class AuthService(
         return result;
     }
 
+    // แลก Refresh Token เป็นคู่ใหม่: ค้นหาจาก SHA-256 hash → เพิกถอนตัวเก่าทันที (กันใช้ซ้ำ) → ออกคู่ใหม่
     public async Task<AuthResultDto> RefreshAsync(string refreshToken, CancellationToken ct = default)
     {
         if (string.IsNullOrWhiteSpace(refreshToken))
@@ -79,6 +87,7 @@ internal sealed class AuthService(
         return result;
     }
 
+    // ออกจากระบบ: เพิกถอน refresh token ใน DB (ตั้ง revoked_at) เพื่อไม่ให้เอาไปแลก access token ใหม่ได้อีก
     public async Task LogoutAsync(string refreshToken, CancellationToken ct = default)
     {
         if (string.IsNullOrWhiteSpace(refreshToken)) return;

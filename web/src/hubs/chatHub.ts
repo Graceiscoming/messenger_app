@@ -1,3 +1,9 @@
+// ============================================================================
+// hubs/chatHub.ts — จัดการการเชื่อมต่อ SignalR WebSocket ไปที่ "/hubs/chat"
+// - ก่อนเชื่อมทุกครั้งจะเช็กว่า access token ใกล้หมดอายุไหม ถ้าใกล้หมดจะ refresh ให้ก่อน
+// - เชื่อมต่อใหม่อัตโนมัติแบบ exponential backoff (1s → 2s → 4s … สูงสุด 30s)
+// - มีฟังก์ชัน sendTyping() ส่งสัญญาณ "กำลังพิมพ์" ไปยัง ChatHub.Typing ฝั่ง server
+// ============================================================================
 import { HubConnection, HubConnectionBuilder, HubConnectionState, LogLevel } from '@microsoft/signalr'
 import { refreshSession, tokens } from '../api/client'
 

@@ -1,3 +1,7 @@
+// ============================================================================
+// MessagesController.cs — REST API หมวดข้อความและสติกเกอร์ (/api/v1/messages/* และ /api/v1/stickers) 4 endpoints
+// ครอบคลุม: Unsend ข้อความ, ใส่/ลบ Reaction อีโมจิ และดึงรายการชุด Sticker ทั้งหมด
+// ============================================================================
 using Messenger.Domain.Dtos;
 using Messenger.Domain.Services;
 using Microsoft.AspNetCore.Mvc;

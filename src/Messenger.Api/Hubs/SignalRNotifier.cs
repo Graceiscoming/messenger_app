@@ -1,3 +1,8 @@
+// ============================================================================
+// SignalRNotifier.cs — Adapter ที่ implement IRealtimeNotifier ของ Domain Layer
+// เหตุผล: ทำให้ Domain Service ส่งแจ้งเตือน realtime ได้โดยไม่ต้องรู้จัก SignalR โดยตรง (Dependency Inversion)
+// มีทั้งหมด 11 SignalR events (ดูใน HubEvents) แยกส่งตามกลุ่ม user:{id} หรือ conv:{id}
+// ============================================================================
 using Messenger.Api.Realtime;
 using Messenger.Domain.Abstractions;
 using Messenger.Domain.Dtos;
@@ -60,6 +65,7 @@ public sealed class SignalRNotifier(IHubContext<ChatHub> hub, PresenceTracker pr
     public Task NotifyConversationChanged(Guid userId, ConversationDto conversation, CancellationToken ct = default)
         => hub.Clients.Group(HubGroups.User(userId)).SendAsync(HubEvents.ConversationChanged, conversation, ct);
 
+    // อัปเดตสมาชิกของ SignalR group conv:{id} แบบทันที เมื่อสร้างห้อง/เพิ่มคน/ลบคน/ออกกลุ่ม
     public async Task NotifyMembershipChanged(Guid conversationId, IReadOnlyCollection<Guid> addedUserIds,
         IReadOnlyCollection<Guid> removedUserIds, CancellationToken ct = default)
     {

@@ -1,3 +1,7 @@
+// ============================================================================
+// ApiControllerBase.cs — คลาสแม่ของ Controller ทุกตัว (กำหนด base route "api/v1")
+// มี helper ดึง CurrentUserId จาก JWT claim "sub" และแปลงไฟล์อัปโหลดเป็น seekable stream ให้ Domain ตรวจ
+// ============================================================================
 using Messenger.Api.Infrastructure;
 using Messenger.Domain.Exceptions;
 using Microsoft.AspNetCore.Mvc;

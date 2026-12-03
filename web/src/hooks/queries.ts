@@ -1,3 +1,9 @@
+// ============================================================================
+// hooks/queries.ts — รวม React Query Hooks และตัวแก้ Cache (Cache Mutators)
+// - useConversations / useFriends / useRequests / useNotes / useStickers / useLoadNicknames
+// - useMessages: ใช้ useInfiniteQuery โหลดประวัติแชททีละ 30 ข้อความด้วย cursor beforeId
+// - addMessageToCache / patchMessage / upsertConversation: ให้ useRealtime อัปเดต UI ทันทีไม่ต้องโหลดใหม่ทั้งหน้า
+// ============================================================================
 import { useInfiniteQuery, useQuery, type InfiniteData, type QueryClient } from '@tanstack/react-query'
 import { conversationsApi, filesApi, friendsApi, messagesApi, notesApi, usersApi } from '../api/endpoints'
 import { PAGE_SIZE } from '../constants'

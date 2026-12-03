@@ -1,3 +1,7 @@
+// ============================================================================
+// NotesController.cs — REST API หมวดโน้ตแบบ Instagram (/api/v1/notes/*) 4 endpoints
+// ครอบคลุม: ดูโน้ตของตัวเองและเพื่อน, ลง/แทนที่โน้ต (≤ 60 ตัว / 24 ชม.), ลบโน้ต, ตอบกลับโน้ตเข้าแชท 1:1
+// ============================================================================
 using Messenger.Api.Contracts;
 using Messenger.Domain.Dtos;
 using Messenger.Domain.Services;

@@ -1,3 +1,7 @@
+// ============================================================================
+// UsersController.cs — REST API หมวดผู้ใช้ (/api/v1/users/*) ทั้งหมด 9 endpoints
+// ครอบคลุม: ดู/แก้โปรไฟล์, อัปโหลดรูปโปรไฟล์, ค้นหา username, ชื่อเล่นส่วนตัว (nicknames), บล็อก/เลิกบล็อก
+// ============================================================================
 using Messenger.Api.Contracts;
 using Messenger.Domain.Dtos;
 using Messenger.Domain.Services;

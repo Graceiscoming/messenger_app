@@ -1,3 +1,11 @@
+// ============================================================================
+// pages/ChatRoom.tsx — หน้าห้องแชทหลัก (รองรับทั้ง 1:1 และกลุ่ม)
+// ฟีเจอร์หลักในหน้านี้:
+//  - โหลดประวัติข้อความแบบ infinite scroll (เลื่อนขึ้นสุด → fetchNextPage ด้วย cursor beforeId พร้อมคงตำแหน่งสกรอลล์)
+//  - ส่งสัญญาณ "อ่านแล้ว" (markRead) อัตโนมัติเมื่อหน้าต่างเปิดอยู่และมีข้อความใหม่
+//  - ค้นหาข้อความในห้องแบบ debounce 300ms + กดผลลัพธ์หรือแถบปักหมุดเพื่อกระโดดไปหาข้อความ (โหลดหน้าเก่าเพิ่มได้สูงสุด 40 หน้า)
+//  - แสดงสถานะกำลังพิมพ์ (typing), Reply, Reaction, ปักหมุด, Unsend, ดูข้อมูลกลุ่ม และดูรูปขยาย (lightbox)
+// ============================================================================
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'

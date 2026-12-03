@@ -1,3 +1,7 @@
+// ============================================================================
+// Conversation.cs — Domain Entity ของห้องแชท (ทั้ง Direct 1:1 และ Group)
+// ใช้ private setter + factory methods (CreateDirect / CreateGroup) เพื่อบังคับความถูกต้องในตัว Entity
+// ============================================================================
 using Messenger.Domain.Enums;
 using Messenger.Domain.Exceptions;
 
@@ -30,6 +34,7 @@ public sealed class Conversation
     public IEnumerable<ConversationMember> ActiveMembers => _members.Where(m => m.IsActive);
     public bool IsGroup => Type == ConversationType.Group;
 
+    // สร้าง DirectKey แบบคงที่ "idเล็ก_idใหญ่" ไม่ว่าใครเริ่มแชทก่อนก็ได้ค่าเดียวกัน (บังคับ UNIQUE ใน DB ตาม BR-4)
     public static string BuildDirectKey(Guid a, Guid b)
         => a.CompareTo(b) <= 0 ? $"{a}_{b}" : $"{b}_{a}";
 

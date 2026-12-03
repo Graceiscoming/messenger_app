@@ -1,3 +1,11 @@
+// ============================================================================
+// Repositories.cs — Implementation ของ Repository Interface ทั้ง 9 ตัวที่ประกาศใน Domain Layer
+// ทำหน้าที่ query/persist ข้อมูลด้วย EF Core เท่านั้น (ไม่มี business rule ปน)
+// จุดเด่นที่อาจารย์มักถาม:
+//  - ConversationRepository.LoadSummariesAsync: ใช้ 3 query คงที่คำนวณ unread + lastMessage (ไม่เกิด N+1)
+//  - MessageRepository.GetPageAsync: แบ่งหน้าด้วย cursor (WHERE id < beforeId ORDER BY id DESC) ใช้ index คู่
+//  - MessageRepository.SearchAsync: ค้นหาแบบ case-insensitive ด้วย PostgreSQL ILIKE พร้อม escape wildcard %/_
+// ============================================================================
 using Messenger.Domain.Abstractions;
 using Messenger.Domain.Entities;
 using Messenger.Domain.Enums;
@@ -109,6 +117,7 @@ internal sealed class ConversationRepository(MessengerDbContext db) : IConversat
             .Where(c => c.Members.Any(m => m.UserId == userId && m.LeftAt == null));
         if (onlyId is { } one) q = q.Where(c => c.Id == one);
 
+        // Query 1: ดึง id ห้องที่ยังเป็นสมาชิก + หา lastMessageId และนับจำนวน unread ด้วย SQL subquery
         var rows = await q.Select(c => new
         {
             c.Id,
@@ -120,12 +129,13 @@ internal sealed class ConversationRepository(MessengerDbContext db) : IConversat
 
         if (rows.Count == 0) return [];
 
+        // Query 2: โหลดข้อมูลห้อง + สมาชิก + User (AsSplitQuery ลดปัญหา Cartesian explosion)
         var convIds = rows.Select(r => r.Id).ToList();
         var convs = (await db.Conversations.AsNoTracking().AsSplitQuery()
             .Include(c => c.Members).ThenInclude(m => m.User)
             .Where(c => convIds.Contains(c.Id)).ToListAsync(ct)).ToDictionary(c => c.Id);
 
-        // Last messages and pinned messages come back in the same query.
+        // Query 3: โหลดทั้งข้อความล่าสุดและข้อความที่ปักหมุดมารอบเดียว (พร้อมผู้ส่งและสติกเกอร์)
         var wantedIds = rows.Where(r => r.LastId != null).Select(r => r.LastId!.Value)
             .Concat(convs.Values.Where(c => c.PinnedMessageId != null).Select(c => c.PinnedMessageId!.Value))
             .Distinct().ToList();
@@ -163,6 +173,7 @@ internal sealed class MessageRepository(MessengerDbContext db) : IMessageReposit
     public Task<Message?> FindByIdAsync(long id, CancellationToken ct = default)
         => WithIncludes.FirstOrDefaultAsync(m => m.Id == id, ct);
 
+    // โหลดประวัติข้อความแบบ cursor pagination: เอาเฉพาะ id < beforeId แล้วเรียงจากใหม่ไปเก่า (ใช้ index (conversation_id, id DESC))
     public async Task<IReadOnlyList<Message>> GetPageAsync(Guid conversationId, long? beforeId, int limit, CancellationToken ct = default)
     {
         var q = WithIncludes.AsNoTracking().Where(m => m.ConversationId == conversationId);

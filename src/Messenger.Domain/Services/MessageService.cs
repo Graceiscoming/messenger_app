@@ -1,3 +1,8 @@
+// ============================================================================
+// MessageService.cs — Domain Service จัดการข้อความทั้งหมด (UC-06, UC-07, UC-08, UC-13, UC-14)
+// ครอบคลุม: ส่งข้อความ/รูป/Sticker (+ reply) ใน transaction, โหลดประวัติแบบ cursor (beforeId),
+//           Unsend ภายใน 24 ชม. + ลบไฟล์/reaction/ปักหมุด, ค้นหาข้อความ และใส่/ลบ Reaction
+// ============================================================================
 using Messenger.Domain.Abstractions;
 using Messenger.Domain.Dtos;
 using Messenger.Domain.Entities;
@@ -34,6 +39,8 @@ internal sealed class MessageService(
         CancellationToken ct = default)
         => SendCoreAsync(me, conversationId, new SendMessageDto(MessageType.Text, content, null, null, null), noteContent, ct);
 
+    // ขั้นตอนส่งข้อความหลัก: ตรวจสิทธิ์เขียน (BR-2/BR-5) → ตรวจ reply → ตรวจเนื้อหาตามชนิด (Text/Image/Sticker)
+    // → บันทึกข้อความ + อัปเดต last_message_id ใน Transaction เดียวกัน → หลัง commit ค่อย broadcast MessageReceived
     private async Task<MessageDto> SendCoreAsync(Guid me, Guid conversationId, SendMessageDto dto, string? noteContent,
         CancellationToken ct)
     {
@@ -102,6 +109,7 @@ internal sealed class MessageService(
         return result;
     }
 
+    // โหลดประวัติแชทแบ่งหน้าแบบ cursor (beforeId) ทีละ 30 รายการ (สูงสุด 100) เรียงจากใหม่ไปเก่า
     public async Task<IReadOnlyList<MessageDto>> GetHistoryAsync(Guid me, Guid conversationId, long? beforeId, int limit,
         CancellationToken ct = default)
     {
@@ -115,6 +123,8 @@ internal sealed class MessageService(
         return page.Select(m => m.ToDto()).ToList();
     }
 
+    // ยกเลิกการส่งข้อความ (BR-8, BR-9, BR-14): เฉพาะผู้ส่งเอง ภายใน 24 ชม. และไม่ใช่ System
+    // ล้างเนื้อหา/reaction/noteReply + เลิกปักหมุดถ้าปักอยู่ + ลบไฟล์รูปจาก storage + broadcast MessageUnsent
     public async Task UnsendAsync(Guid me, long messageId, CancellationToken ct = default)
     {
         var message = await messages.FindByIdAsync(messageId, ct) ?? throw new NotFoundException("Message not found.");
@@ -150,6 +160,7 @@ internal sealed class MessageService(
         }
     }
 
+    // ค้นหาข้อความในห้อง (UC-14): ค้นได้แม้ห้อง 1:1 เป็น read-only (อ่านประวัติได้ตาม BR-5) คืนสูงสุด 50 รายการ
     public async Task<IReadOnlyList<MessageDto>> SearchAsync(Guid me, Guid conversationId, string query, CancellationToken ct = default)
     {
         var text = query?.Trim() ?? "";
@@ -168,6 +179,7 @@ internal sealed class MessageService(
         return found.Select(m => m.ToDto()).ToList();
     }
 
+    // ใส่/เปลี่ยน Reaction (BR-12): อนุญาตเฉพาะ 6 อีโมจิใน MessageReaction.Allowed, 1 คน 1 อันต่อข้อความ → broadcast ReactionChanged
     public async Task<IReadOnlyList<ReactionDto>> SetReactionAsync(Guid me, long messageId, string emoji, CancellationToken ct = default)
     {
         if (string.IsNullOrEmpty(emoji) || !MessageReaction.Allowed.Contains(emoji))       // BR-12

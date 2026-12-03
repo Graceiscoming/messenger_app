@@ -1,3 +1,8 @@
+// ============================================================================
+// api/endpoints.ts — รวมฟังก์ชันเรียก REST API ทั้งหมดของระบบ (เรียกผ่าน request() ใน client.ts)
+// แบ่งเป็นหมวดตรงกับ Controller ฝั่ง Backend: authApi, usersApi, friendsApi,
+// conversationsApi, messagesApi, notesApi, filesApi
+// ============================================================================
 import type {
   AuthResultDto, ConversationDto, FriendDto, FriendRequestsDto, FriendshipDto, MessageDto, SendMessageDto,
   StickerPackDto, AttachmentDto, UserDto, MemberRole, ReactionDto, NoteDto, NicknameDto,

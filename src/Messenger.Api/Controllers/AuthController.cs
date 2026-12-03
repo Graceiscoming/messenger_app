@@ -1,3 +1,8 @@
+// ============================================================================
+// AuthController.cs — REST API หมวด Auth (/api/v1/auth/*) ทั้งหมด 4 endpoints
+// ติด [AllowAnonymous] เพราะใช้ก่อนมี JWT และติด [EnableRateLimiting("auth")] กัน brute-force
+// Controller ไม่มี business logic: แค่รับ DTO → เรียก IAuthService → คืน HTTP status code
+// ============================================================================
 using Messenger.Api.Contracts;
 using Messenger.Domain.Dtos;
 using Messenger.Domain.Services;

@@ -1,3 +1,6 @@
+// ============================================================================
+// UserService.cs — Domain Service จัดการโปรไฟล์, ค้นหาผู้ใช้, บล็อก (UC-10) และชื่อเล่นส่วนตัว (UC-17, BR-17)
+// ============================================================================
 using Messenger.Domain.Abstractions;
 using Messenger.Domain.Dtos;
 using Messenger.Domain.Entities;
@@ -51,6 +54,7 @@ internal sealed class UserService(
         return user.ToDto();
     }
 
+    // ค้นหาผู้ใช้ด้วย prefix ของ username (case-insensitive) สูงสุด 20 คน โดยตัดตัวเองและคนที่บล็อกเราออก
     public async Task<IReadOnlyList<UserDto>> SearchAsync(Guid me, string username, CancellationToken ct = default)
     {
         var q = User.Normalize(username ?? "");
@@ -62,6 +66,7 @@ internal sealed class UserService(
             .Take(SearchLimit).Select(u => u.ToDto()).ToList();
     }
 
+    // บล็อกผู้ใช้ (UC-10): บันทึกลง user_blocks + ลบ friendship หรือคำขอที่ค้างอยู่ทิ้ง + แจ้ง realtime ให้ห้อง 1:1 เป็น read-only
     public async Task BlockAsync(Guid me, Guid target, CancellationToken ct = default)
     {
         if (me == target) throw new ValidationException("userId", "You cannot block yourself.");
@@ -100,6 +105,7 @@ internal sealed class UserService(
     public async Task<IReadOnlyList<NicknameDto>> ListNicknamesAsync(Guid me, CancellationToken ct = default)
         => (await nicknames.ListByOwnerAsync(me, ct)).Select(n => new NicknameDto(n.TargetId, n.Nickname)).ToList();
 
+    // ตั้ง/แก้/ลบชื่อเล่นส่วนตัว (BR-17): ห้ามตั้งให้ตัวเอง, ยาว ≤ 50 ตัว, ส่งค่าว่าง = ลบ, เห็นเฉพาะผู้ตั้งคนเดียว
     public async Task<NicknameDto?> SetNicknameAsync(Guid me, Guid target, string? nickname, CancellationToken ct = default)
     {
         if (me == target) throw new ValidationException("userId", "You cannot give yourself a nickname.");

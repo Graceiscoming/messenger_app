@@ -1,3 +1,7 @@
+// ============================================================================
+// FriendsController.cs — REST API หมวดเพื่อน (/api/v1/friends/*) ทั้งหมด 7 endpoints
+// ครอบคลุม: ดูรายชื่อเพื่อน, ลบเพื่อน, ดู/ส่ง/ยอมรับ/ปฏิเสธ/ยกเลิกคำขอเป็นเพื่อน
+// ============================================================================
 using Messenger.Api.Contracts;
 using Messenger.Domain.Dtos;
 using Messenger.Domain.Services;

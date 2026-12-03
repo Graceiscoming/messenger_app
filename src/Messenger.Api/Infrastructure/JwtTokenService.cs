@@ -1,3 +1,7 @@
+// ============================================================================
+// JwtTokenService.cs — สร้าง JWT Access Token (HMAC-SHA256), Refresh Token แบบสุ่ม 32 byte,
+// และแฮช Refresh Token ด้วย SHA-256 เพื่อเก็บเฉพาะค่าแฮชลงฐานข้อมูล (ไม่เก็บ token จริงใน DB)
+// ============================================================================
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Security.Cryptography;
@@ -16,6 +20,7 @@ public sealed class JwtTokenService(IOptions<JwtOptions> options, IClock clock) 
     private readonly JwtOptions _opt = options.Value;
     private readonly JwtSecurityTokenHandler _handler = new();
 
+    // สร้าง JWT Access Token (อายุตาม Jwt:AccessMinutes = 15 นาที) ใส่ claim sub=userId, unique_name=username
     public string CreateAccessToken(User user)
     {
         var now = clock.UtcNow;
@@ -33,8 +38,10 @@ public sealed class JwtTokenService(IOptions<JwtOptions> options, IClock clock) 
         return _handler.WriteToken(token);
     }
 
+    // สุ่ม Refresh Token 32 ไบต์ (256-bit) เข้ารหัส Base64Url ส่งให้ client เก็บ
     public string CreateRefreshToken() => WebEncoders.Base64UrlEncode(RandomNumberGenerator.GetBytes(32));
 
+    // แปลง Refresh Token เป็น SHA-256 hex สำหรับเก็บและค้นหาในตาราง refresh_tokens
     public string HashRefreshToken(string refreshToken)
         => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(refreshToken))).ToLowerInvariant();
 }

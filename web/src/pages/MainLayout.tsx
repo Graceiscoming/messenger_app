@@ -1,3 +1,8 @@
+// ============================================================================
+// pages/MainLayout.tsx — โครงหน้าหลักของแอปหลังล็อกอิน (แถบเมนูซ้าย + รายการ 3 แท็บ + พื้นที่แชทขวา)
+// เมื่อเข้า Shell จะเริ่มเชื่อม SignalR (useRealtime), โหลดชื่อเล่น (useLoadNicknames)
+// และคุมสถานะล็อกหน้าจอด้วย PIN (AppLock + attribute inert เพื่อกันกดทะลุขณะล็อก)
+// ============================================================================
 import { useCallback, useState, type ReactNode } from 'react'
 import { Navigate, Outlet, useMatch } from 'react-router-dom'
 import AppLock from '../components/AppLock'

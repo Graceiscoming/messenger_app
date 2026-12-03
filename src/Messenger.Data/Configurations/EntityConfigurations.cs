@@ -1,3 +1,8 @@
+// ============================================================================
+// EntityConfigurations.cs — Fluent API กำหนดโครงสร้างฐานข้อมูลทั้ง 13 ตาราง (snake_case)
+// ระบุ Primary Key (รวม composite PK), Unique Index, Foreign Key (Cascade/Restrict/SetNull),
+// Check Constraint และ Seed ข้อมูล Sticker 169 รูป 6 ชุด (StickerSeed)
+// ============================================================================
 using Messenger.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
