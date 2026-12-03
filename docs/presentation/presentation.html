@@ -153,7 +153,7 @@
         <li><span class="tag cli">client</span> ล็อกแอปด้วย PIN 6 หลัก</li>
       </ul>
       <h3 style="margin-top:14px">ตัวเลขของระบบ</h3>
-      <p style="margin:0">45 REST endpoints · 11 realtime events · 13 ตาราง<br>192 unit tests + 39 integration tests ผ่านทั้งหมด</p>
+      <p style="margin:0">46 REST endpoints · 11 realtime events · 13 ตาราง<br>192 unit tests + 39 integration tests ผ่านทั้งหมด</p>
     </div>
   </div>
   <div class="brand">KubChat · Messenger App</div><div class="pg">2</div>
@@ -165,9 +165,10 @@
   <svg width="1168" height="600" viewBox="0 0 1168 600" style="position:absolute;left:56px;top:96px" font-family="Leelawadee UI, Segoe UI, sans-serif">
     <defs>
       <marker id="oa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#334155" stroke-width="1.5"/></marker>
+      <marker id="gen" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L11,6 L1,11 Z" fill="#fff" stroke="#334155" stroke-width="1.3"/></marker>
       <symbol id="actor" viewBox="0 0 40 70"><circle cx="20" cy="12" r="10" fill="#5b9bd5" stroke="#1e3a8a" stroke-width="1.5"/><path d="M20 22 V46 M4 30 H36 M20 46 L8 66 M20 46 L32 66" stroke="#1e3a8a" stroke-width="2.2" fill="none"/></symbol>
     </defs>
-    <rect x="150" y="2" width="850" height="570" rx="6" fill="none" stroke="#0f172a" stroke-width="1.5"/>
+    <rect x="150" y="2" width="850" height="586" rx="6" fill="none" stroke="#0f172a" stroke-width="1.5"/>
     <text x="162" y="22" font-size="13" fill="#64748b">KubChat (Messenger App)</text>
 
     <!-- kite level -->
@@ -180,7 +181,7 @@
       <rect x="172" y="340" width="250" height="222" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="4 3"/><text x="182" y="358">เพื่อน</text>
       <rect x="440" y="78" width="270" height="484" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="4 3"/><text x="450" y="96">การสนทนา</text>
       <rect x="728" y="78" width="256" height="262" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="4 3"/><text x="738" y="96">กลุ่ม</text>
-      <rect x="728" y="352" width="256" height="210" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="4 3"/><text x="738" y="370">โน้ต / โปรไฟล์ / ระบบ</text>
+      <rect x="728" y="362" width="256" height="150" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="4 3"/><text x="738" y="380">โน้ต / โปรไฟล์</text>
     </g>
 
     <g font-size="13.5" text-anchor="middle">
@@ -210,24 +211,25 @@
       <g><ellipse cx="856" cy="176" rx="112" ry="19" fill="#fff" stroke="#5b9bd5"/><text x="856" y="181">ออกจากกลุ่ม</text></g>
       <g><ellipse cx="856" cy="224" rx="112" ry="19" fill="#fff" stroke="#5b9bd5"/><text x="856" y="229">เพิ่ม / ลบสมาชิก</text></g>
       <g><ellipse cx="856" cy="272" rx="112" ry="19" fill="#fff" stroke="#5b9bd5"/><text x="856" y="277">เปลี่ยนชื่อ-รูป / ตั้ง Admin</text></g>
-      <!-- notes/profile/system -->
-      <g><ellipse cx="856" cy="404" rx="112" ry="18" fill="#fff" stroke="#5b9bd5"/><text x="856" y="409">ลงโน้ต / ตอบกลับโน้ต</text></g>
-      <g><ellipse cx="856" cy="446" rx="112" ry="18" fill="#fff" stroke="#5b9bd5"/><text x="856" y="451">ดูโปรไฟล์ผู้อื่น</text></g>
-      <g><ellipse cx="856" cy="488" rx="112" ry="18" fill="#fff" stroke="#5b9bd5"/><text x="856" y="493">ตั้งชื่อเล่น</text></g>
-      <g><ellipse cx="856" cy="530" rx="112" ry="18" fill="#fff" stroke="#94a3b8" stroke-dasharray="3 2"/><text x="856" y="535">ลบไฟล์ของข้อความที่ Unsend</text></g>
+      <!-- notes/profile -->
+      <g><ellipse cx="856" cy="398" rx="112" ry="16" fill="#fff" stroke="#5b9bd5"/><text x="856" y="403">ลงโน้ต / ตอบกลับโน้ต</text></g>
+      <g><ellipse cx="856" cy="438" rx="112" ry="16" fill="#fff" stroke="#5b9bd5"/><text x="856" y="443">ดูโปรไฟล์ผู้อื่น</text></g>
+      <g><ellipse cx="856" cy="488" rx="112" ry="16" fill="#fff" stroke="#5b9bd5"/><text x="856" y="493">ตั้งชื่อเล่น</text></g>
+      <!-- system-only use case (outside every User package) -->
+      <g><ellipse cx="856" cy="548" rx="112" ry="17" fill="#fff" stroke="#94a3b8" stroke-dasharray="3 2"/><text x="856" y="553">ลบไฟล์ของข้อความที่ Unsend</text></g>
     </g>
 
     <!-- include/extend -->
     <g stroke="#334155" stroke-dasharray="5 4" fill="none" stroke-width="1.2" marker-end="url(#oa)">
-      <path d="M545 63 L565 108"/><path d="M660 56 C740 80 740 165 692 176"/>
+      <path d="M545 63 L565 108"/><path d="M640 58 C705 72 712 150 692 172"/>
       <path d="M515 208 L545 194"/><path d="M635 208 L605 194"/>
-      <path d="M856 422 L856 468"/>
-      <path d="M690 278 C760 300 760 500 744 526"/>
+      <path d="M856 471 L856 456"/>
+      <path d="M690 280 C712 286 719 300 719 318 L719 340 C719 350 724 351 734 351 L980 351 C988 351 992 355 992 363 L992 516 C992 528 984 532 952 535"/>
     </g>
     <g font-size="11" fill="#334155">
-      <text x="472" y="70">«include»</text><text x="716" y="120">«include»</text>
+      <text x="472" y="70">«include»</text><text x="605" y="96">«include»</text>
       <text x="450" y="204">«extend»</text><text x="648" y="204">«extend»</text>
-      <text x="862" y="469">«extend»</text><text x="745" y="349">«include»</text>
+      <text x="862" y="468">«extend»</text><text x="892" y="347">«include»</text>
     </g>
 
     <!-- actors -->
@@ -239,13 +241,16 @@
       <line x1="82" y1="150" x2="197" y2="128"/><line x1="82" y1="158" x2="197" y2="176"/>
       <line x1="82" y1="352" x2="172" y2="210"/><line x1="82" y1="362" x2="172" y2="452"/>
       <polyline points="82,358 160,334 440,334" fill="none"/>
-      <polyline points="82,368 160,567 740,567 740,562" fill="none"/>
+      <polyline points="82,368 160,580 719,580 719,200 728,200" fill="none"/>
+      <line x1="719" y1="430" x2="728" y2="430"/>
       <line x1="1068" y1="190" x2="968" y2="224"/><line x1="1068" y1="196" x2="968" y2="272"/>
-      <line x1="1068" y1="508" x2="968" y2="530"/>
+      <line x1="1068" y1="512" x2="968" y2="548"/>
     </g>
-    <path d="M60 300 L60 236" stroke="#334155" stroke-width="1.3" marker-end="url(#oa)" fill="none"/>
+    <path d="M60 300 L60 236" stroke="#334155" stroke-width="1.3" marker-end="url(#gen)" fill="none"/>
     <text x="66" y="276" font-size="11" fill="#334155">สืบทอด</text>
-    <path d="M1090 150 C1090 60 60 60 60 128" stroke="none" fill="none"/>
+    <!-- Group Owner/Admin generalises User (routed over the top of the system boundary) -->
+    <path d="M1090 148 L1090 8 L20 8 L20 365 L39 365" stroke="#334155" stroke-width="1.3" marker-end="url(#gen)" fill="none"/>
+    <text x="1096" y="110" font-size="11" fill="#334155">สืบทอด</text>
     <!-- legend -->
     <g font-size="12.5" fill="#0f172a">
       <ellipse cx="1046" cy="292" rx="16" ry="9" fill="#f8cbad" stroke="#c2410c"/><text x="1066" y="296">Kite level</text>
@@ -253,7 +258,7 @@
       <ellipse cx="1046" cy="344" rx="16" ry="9" fill="#fff" stroke="#5b9bd5"/><text x="1066" y="348">เพิ่มเติม (Sea)</text>
     </g>
   </svg>
-  <p style="position:absolute;left:56px;bottom:14px;margin:0;font-size:13px;color:#64748b">เส้นจาก User ไปที่กรอบ = เชื่อมกับทุก use case ในกรอบนั้น · Group Owner/Admin สืบทอดสิทธิ์จาก User</p>
+  <p style="position:absolute;left:56px;bottom:14px;margin:0;font-size:13px;color:#64748b">เส้นจาก User ไปที่กรอบ = เชื่อมกับทุก use case ในกรอบนั้น · ลูกศรสามเหลี่ยมโปร่ง = สืบทอด (Group Owner/Admin → User) · use case เส้นประ = ทำโดย System เท่านั้น</p>
   <div class="pg">3</div>
 </section>
 
@@ -262,7 +267,7 @@
   <h1>Use Case Text <small>รายการ use case ทั้งหมด</small></h1>
   <table class="api" style="font-size:14px">
     <tr><th style="width:70px">UC</th><th style="width:300px">Use case</th><th style="width:170px">Actor</th><th>สรุป</th><th style="width:96px">ระดับ</th></tr>
-    <tr><td>UC-01</td><td>สมัครสมาชิก</td><td>Guest</td><td>username (3–20, a-z0-9_) ไม่ซ้ำ, แฮชรหัสผ่าน, ได้ token ทันที</td><td><span class="tag min">ขั้นต่ำ</span></td></tr>
+    <tr><td>UC-01</td><td>สมัครสมาชิก</td><td>Guest</td><td>username (3–20, a-z A-Z 0-9 _) ไม่ซ้ำแบบไม่สนตัวพิมพ์, แฮชรหัสผ่าน, ได้ token ทันที</td><td><span class="tag min">ขั้นต่ำ</span></td></tr>
     <tr><td>UC-02</td><td>เข้าสู่ระบบ / ออกจากระบบ</td><td>Guest / User</td><td>JWT 15 นาที + refresh token 7 วัน; ผิด 5 ครั้ง ล็อก 5 นาที</td><td><span class="tag min">ขั้นต่ำ</span></td></tr>
     <tr><td>UC-03</td><td>ค้นหาผู้ใช้ &amp; ส่งคำขอเพื่อน</td><td>User</td><td>ค้นด้วย prefix ของ username; ถ้าอีกฝ่ายขอมาก่อน = ยอมรับอัตโนมัติ</td><td><span class="tag min">ขั้นต่ำ</span></td></tr>
     <tr><td>UC-04</td><td>ตอบรับ / ปฏิเสธคำขอ</td><td>User</td><td>ยอมรับ → เป็นเพื่อน + แจ้ง realtime; ปฏิเสธ → ลบคำขอ</td><td><span class="tag min">ขั้นต่ำ</span></td></tr>
@@ -376,7 +381,7 @@
         <li>สร้าง System message "X สร้างกลุ่ม" และแจ้งสมาชิกทุกคน</li>
         <li>Owner/Admin เพิ่ม/ลบสมาชิก เปลี่ยนชื่อ-รูป; Owner ตั้ง Admin ได้</li></ol></td></tr>
       <tr><th>Alternate</th><td>• ไม่ใช่เพื่อน → 403 &nbsp;• Member พยายามจัดการ → 403<br>• Owner ออกกลุ่ม → โอนสิทธิ์ให้สมาชิกที่เก่าที่สุดอัตโนมัติ</td></tr>
-      <tr><th>Post-condition</th><td>กลุ่มมีสมาชิก ≥ 2 คน และมี Owner 1 คนเสมอ</td></tr>
+      <tr><th>Post-condition</th><td>สร้างกลุ่มด้วยสมาชิก ≥ 2 คน; Owner ออก → สมาชิกที่เก่าที่สุดเป็น Owner แทน</td></tr>
     </table>
   </div>
   <div class="pg">7</div>
@@ -402,21 +407,21 @@
       <!-- SPA -->
       <rect x="300" y="40" width="270" height="140" rx="10" fill="#fff" stroke="#2c6ead" stroke-width="3"/>
       <text x="435" y="78" font-weight="700" fill="#2c6ead" font-size="17">Web App (SPA)</text>
-      <text x="435" y="97" fill="#2c6ead" font-size="11">[Container: React 18 + TypeScript + Vite]</text>
+      <text x="435" y="97" fill="#2c6ead" font-size="11">[Container: React 19 + TypeScript + Vite]</text>
       <text x="435" y="122" fill="#334155">Presentation Layer: แชท เพื่อน กลุ่ม โน้ต</text>
       <text x="435" y="140" fill="#334155">React Query + @microsoft/signalr</text>
       <text x="435" y="164" fill="#9d174d" font-size="12">ล็อก PIN, ธีม, ภาษา (เก็บในเครื่อง)</text>
       <!-- nginx -->
-      <rect x="660" y="40" width="250" height="140" rx="10" fill="#fff" stroke="#2c6ead" stroke-width="3"/>
-      <text x="785" y="80" font-weight="700" fill="#2c6ead" font-size="17">Web Server</text>
-      <text x="785" y="99" fill="#2c6ead" font-size="11">[Container: nginx]</text>
-      <text x="785" y="126" fill="#334155">เสิร์ฟไฟล์ SPA และ reverse proxy</text>
-      <text x="785" y="144" fill="#334155"><tspan font-family="Consolas">/api</tspan> และ <tspan font-family="Consolas">/hubs</tspan> (WebSocket) → API</text>
+      <rect x="740" y="40" width="250" height="140" rx="10" fill="#fff" stroke="#2c6ead" stroke-width="3"/>
+      <text x="865" y="80" font-weight="700" fill="#2c6ead" font-size="17">Web Server</text>
+      <text x="865" y="99" fill="#2c6ead" font-size="11">[Container: nginx · port 80]</text>
+      <text x="865" y="126" fill="#334155">เสิร์ฟไฟล์ SPA และ reverse proxy</text>
+      <text x="865" y="144" fill="#334155"><tspan font-family="Consolas">/api</tspan> และ <tspan font-family="Consolas">/hubs</tspan> (WebSocket) → API</text>
       <!-- API -->
       <rect x="560" y="250" width="380" height="170" rx="10" fill="#fff" stroke="#2c6ead" stroke-width="3"/>
       <text x="750" y="286" font-weight="700" fill="#2c6ead" font-size="17">Messenger API</text>
       <text x="750" y="305" fill="#2c6ead" font-size="11">[Container: ASP.NET Core 8 Web API + SignalR]</text>
-      <text x="750" y="332" fill="#334155">Domain Layer: REST API (45 endpoints), business rules</text>
+      <text x="750" y="332" fill="#334155">Domain Layer: REST API (46 endpoints), business rules</text>
       <text x="750" y="350" fill="#334155">JWT auth, ChatHub (realtime events)</text>
       <text x="750" y="372" fill="#334155">Data Access Layer: EF Core 8 + Npgsql (in-process)</text>
       <text x="750" y="392" fill="#334155">Repositories, Migrations, Sticker seed</text>
@@ -434,17 +439,17 @@
     </g>
     <g stroke="#444" stroke-dasharray="6 4" fill="none" stroke-width="1.6" marker-end="url(#ar)">
       <path d="M190 190 L298 120"/>
-      <path d="M658 100 L572 100"/>
-      <path d="M440 182 L600 248"/>
-      <path d="M785 182 L770 248"/>
+      <path d="M738 80 L572 80"/>
+      <path d="M572 140 L738 140"/>
+      <path d="M865 182 L865 248"/>
       <path d="M720 422 L715 450"/>
       <path d="M900 422 L980 468"/>
     </g>
     <g font-size="12" fill="#334155" text-anchor="middle">
-      <text x="226" y="140">ใช้งาน</text><text x="226" y="155">[HTTPS]</text>
-      <text x="615" y="90">ส่งไฟล์ SPA</text>
-      <text x="470" y="232">เรียก REST (JSON + JWT)</text><text x="470" y="248">รับ event [WebSocket/SignalR]</text>
-      <text x="840" y="220">proxy /api, /hubs</text>
+      <text x="226" y="140">ใช้งาน</text><text x="226" y="155">[เว็บเบราว์เซอร์]</text>
+      <text x="655" y="72">ส่งไฟล์ SPA [HTTP]</text>
+      <text x="655" y="132">เรียก /api: REST (JSON + JWT)</text><text x="655" y="158">/hubs: event [WebSocket/SignalR]</text>
+      <text x="935" y="212">proxy /api, /hubs</text><text x="935" y="227">[HTTP :8080]</text>
       <text x="800" y="442">อ่าน/เขียน [SQL, EF Core]</text>
       <text x="1000" y="440">บันทึก/อ่าน/ลบไฟล์</text>
     </g>
@@ -465,7 +470,7 @@
     <div class="card" style="border-top:5px solid #2563eb">
       <h3>2. Domain Layer</h3>
       <p class="mono" style="margin:0 0 8px;font-size:14px">Messenger.Api + Messenger.Domain</p>
-      <ul><li>Controllers = REST API (ไม่มี logic)</li><li>Services ถือ business rule ทั้งหมด (BR-1…17)</li><li>Entities, DTOs, domain exceptions → ProblemDetails 400/403/404/409</li><li>Domain ไม่อ้างอิง ASP.NET / EF เลย</li></ul>
+      <ul><li>Controllers = REST API (ไม่มี logic)</li><li>Services ถือ business rule ทั้งหมด (BR-1…17)</li><li>Entities, DTOs, domain exceptions → ProblemDetails 400/401/403/404/409/413 (rate limit → 429)</li><li>Domain ไม่อ้างอิง ASP.NET / EF เลย</li></ul>
       <p style="font-size:14px;color:#64748b;margin:6px 0 0">โจทย์: ASP.NET (REST API) ✔</p>
     </div>
     <div class="card" style="border-top:5px solid #16a34a">
@@ -552,7 +557,7 @@
   <h1>ER Diagram (2/2) <small>ห้องแชท ข้อความ Sticker</small></h1>
   <div class="erd" id="erd2">
     <svg class="links"></svg>
-    <div class="t" id="conversations" style="left:0px;top:0px;width:250px"><div class="h">conversations</div>
+    <div class="t" id="conversations" style="left:150px;top:0px;width:250px"><div class="h">conversations</div>
       <div class="r"><span><b class="k">id</b> 🔑</span><span>uuid</span></div>
       <div class="r"><span>type</span><span>smallint<i class="nn">NN</i></span></div>
       <div class="r"><span>name</span><span>varchar(100)</span></div>
@@ -566,7 +571,7 @@
       <div class="r"><span class="f">pinned_by_id</span><span>uuid</span></div>
       <div class="r"><span>pinned_at</span><span>timestamptz</span></div>
     </div>
-    <div class="t" id="conversation_members" style="left:0px;top:330px;width:250px"><div class="h">conversation_members</div>
+    <div class="t" id="conversation_members" style="left:150px;top:330px;width:250px"><div class="h">conversation_members</div>
       <div class="r"><span><b class="k">conversation_id</b> 🔑 <span class="f">FK</span></span><span>uuid</span></div>
       <div class="r"><span><b class="k">user_id</b> 🔑 <span class="f">FK</span></span><span>uuid</span></div>
       <div class="r"><span>role</span><span>smallint<i class="nn">NN</i></span></div>
@@ -574,7 +579,7 @@
       <div class="r"><span>left_at</span><span>timestamptz</span></div>
       <div class="r"><span>last_read_message_id</span><span>bigint</span></div>
     </div>
-    <div class="t" id="messages" style="left:420px;top:0px;width:250px"><div class="h">messages</div>
+    <div class="t" id="messages" style="left:570px;top:0px;width:250px"><div class="h">messages</div>
       <div class="r"><span><b class="k">id</b> 🔑</span><span>bigint identity</span></div>
       <div class="r"><span class="f">conversation_id</span><span>uuid<i class="nn">NN</i></span></div>
       <div class="r"><span class="f">sender_id</span><span>uuid<i class="nn">NN</i></span></div>
@@ -587,31 +592,35 @@
       <div class="r"><span>created_at</span><span>timestamptz<i class="nn">NN</i></span></div>
       <div class="r"><span>unsent_at</span><span>timestamptz</span></div>
     </div>
-    <div class="t" id="message_reactions" style="left:420px;top:360px;width:250px"><div class="h">message_reactions</div>
+    <div class="t" id="message_reactions" style="left:570px;top:360px;width:250px"><div class="h">message_reactions</div>
       <div class="r"><span><b class="k">message_id</b> 🔑 <span class="f">FK</span></span><span>bigint</span></div>
       <div class="r"><span><b class="k">user_id</b> 🔑 <span class="f">FK</span></span><span>uuid</span></div>
       <div class="r"><span>emoji</span><span>varchar(16)<i class="nn">NN</i></span></div>
       <div class="r"><span>created_at</span><span>timestamptz<i class="nn">NN</i></span></div>
     </div>
-    <div class="t" id="users2" style="left:840px;top:420px;width:200px"><div class="h stub">users</div>
+    <div class="t" id="users2" style="left:990px;top:420px;width:180px"><div class="h stub">users</div>
       <div class="r"><span><b class="k">id</b> 🔑</span><span>uuid</span></div>
       <div class="r"><span>… (ดูหน้าก่อน)</span><span></span></div>
     </div>
-    <div class="t" id="stickers" style="left:840px;top:0px;width:230px"><div class="h">stickers</div>
+    <div class="t" id="stickers" style="left:990px;top:0px;width:220px"><div class="h">stickers</div>
       <div class="r"><span><b class="k">id</b> 🔑</span><span>int</span></div>
       <div class="r"><span class="f">pack_id</span><span>int<i class="nn">NN</i></span></div>
       <div class="r"><span>code <span class="k">UQ</span></span><span>varchar(64)<i class="nn">NN</i></span></div>
       <div class="r"><span>image_path</span><span>varchar(260)<i class="nn">NN</i></span></div>
     </div>
-    <div class="t" id="sticker_packs" style="left:840px;top:170px;width:230px"><div class="h">sticker_packs</div>
+    <div class="t" id="sticker_packs" style="left:990px;top:170px;width:220px"><div class="h">sticker_packs</div>
       <div class="r"><span><b class="k">id</b> 🔑</span><span>int</span></div>
       <div class="r"><span>name</span><span>varchar(64)<i class="nn">NN</i></span></div>
       <div class="r"><span>thumbnail_path</span><span>varchar(260)</span></div>
     </div>
-    <div class="t" id="attachments2" style="left:275px;top:270px;width:125px"><div class="h stub">attachments</div>
+    <div class="t" id="attachments2" style="left:435px;top:92px;width:105px"><div class="h stub">attachments</div>
+      <div class="r"><span><b class="k">id</b> 🔑</span><span>uuid</span></div>
+    </div>
+    <div class="t" id="users3" style="left:0px;top:166px;width:105px"><div class="h stub">users</div>
       <div class="r"><span><b class="k">id</b> 🔑</span><span>uuid</span></div>
     </div>
   </div>
+  <p style="position:absolute;left:56px;bottom:12px;margin:0;font-size:12px;color:#64748b">ตารางสีเทา = ตารางเดียวกับหน้าก่อน (วาดซ้ำเพื่อลดเส้นตัดกัน) · เส้นสั้นที่ไม่มีป้าย = FK ตามคอลัมน์สีน้ำเงินที่ปลายเส้น · <span style="font-family:Consolas">last_message_id</span> / <span style="font-family:Consolas">last_read_message_id</span> เป็นค่าสำเนา ไม่ใช่ FK</p>
   <div class="pg">11</div>
 </section>
 
@@ -621,11 +630,11 @@
   <table class="dd">
     <tr><th style="width:250px">ฟิลด์</th><th>ความหมาย / กติกา</th><th style="width:210px">ตัวอย่าง</th></tr>
     <tr class="tbl"><td colspan="3">users: ผู้ใช้ 1 บัญชี</td></tr>
-    <tr><td>username</td><td>ชื่อสำหรับค้นหา/ล็อกอิน 3–20 ตัว (a-z 0-9 _) ตามที่ผู้ใช้พิมพ์</td><td>Alice_01</td></tr>
+    <tr><td>username</td><td>ชื่อสำหรับค้นหา/ล็อกอิน 3–20 ตัว (a-z A-Z 0-9 _) ตามที่ผู้ใช้พิมพ์</td><td>Alice_01</td></tr>
     <tr><td>normalized_username</td><td>username ตัวพิมพ์เล็ก ใช้ตรวจซ้ำ (UNIQUE) และค้นหาแบบไม่สนตัวพิมพ์</td><td>alice_01</td></tr>
     <tr><td>display_name</td><td>ชื่อที่แสดงในแอป ซ้ำกับคนอื่นได้ (1–50 ตัว)</td><td>อลิซ</td></tr>
     <tr><td>password_hash</td><td>ไม่เก็บรหัสผ่านจริง; hash แบบ PBKDF2 (ASP.NET Identity) พร้อม salt</td><td>AQAAAAIAAYag…</td></tr>
-    <tr><td>failed_login_count / lockout_until</td><td>ล็อกอินผิดครบ 5 ครั้ง → ล็อก 5 นาที; รีเซ็ตเมื่อเข้าสำเร็จ</td><td>5 / 10:35</td></tr>
+    <tr><td>failed_login_count / lockout_until</td><td>ล็อกอินผิดครบ 5 ครั้ง → ล็อก 5 นาที และรีเซ็ต count เป็น 0 ทันที; รีเซ็ตเมื่อเข้าสำเร็จด้วย</td><td>0 / 10:35</td></tr>
     <tr><td>last_seen_at</td><td>เวลาที่ตัด SignalR ครั้งล่าสุด (ไม่ใช่เวลาล็อกอิน)</td><td></td></tr>
     <tr class="tbl"><td colspan="3">refresh_tokens</td></tr>
     <tr><td>token_hash</td><td>SHA-256 ของ refresh token (token จริงอยู่ที่ client เท่านั้น); ใช้แล้วหมุนเป็นอันใหม่</td><td>9f86d08…</td></tr>
@@ -685,13 +694,14 @@
       <path d="M418 124 H252"/><path d="M855 82 C855 20 165 20 165 82"/>
       <path d="M200 138 C230 240 330 240 418 240"/><path d="M800 138 C760 240 680 240 592 240"/>
       <path d="M420 258 C360 300 140 290 120 140"/>
+      <path d="M505 136 V212"/>
     </g>
     <g font-size="12.5" fill="#334155">
-      <text x="270" y="92">ส่งคำขอ (POST /friends/requests)</text>
+      <text x="262" y="76">ส่งคำขอ</text><text x="262" y="93">POST /friends/requests</text>
       <text x="600" y="92">ยอมรับ (…/accept)</text>
       <text x="270" y="142">ปฏิเสธ / ยกเลิก</text>
       <text x="505" y="60" text-anchor="middle">ลบเพื่อน (DELETE /friends/{id}) → ห้อง 1:1 read-only</text>
-      <text x="290" y="208">บล็อก</text><text x="780" y="215">บล็อก (ตัดเพื่อน)</text>
+      <text x="290" y="208">บล็อก</text><text x="512" y="180">บล็อก (ลบคำขอที่ค้าง)</text><text x="780" y="215">บล็อก (ตัดเพื่อน)</text>
       <text x="190" y="302">เลิกบล็อก (DELETE /users/{id}/block)</text>
     </g>
 
@@ -700,7 +710,7 @@
     <g fill="#f1f5f9" stroke="#0f172a" stroke-width="1.3"><rect x="80" y="394" width="150" height="52" rx="14"/><rect x="330" y="394" width="150" height="52" rx="14"/><rect x="330" y="494" width="150" height="52" rx="14"/></g>
     <g text-anchor="middle" font-size="16"><text x="155" y="426">Sent</text><text x="405" y="426">Read</text><text x="405" y="526">Unsent</text></g>
     <g stroke="#0f172a" fill="none" stroke-width="1.3" marker-end="url(#sa)"><path d="M31 420 H78"/><path d="M230 420 H328"/><path d="M180 446 C200 500 260 520 328 520"/><path d="M405 446 V492"/></g>
-    <g font-size="12.5" fill="#334155"><text x="236" y="410">อีกฝ่ายเปิดอ่าน</text><text x="176" y="492" text-anchor="end">unsend ≤ 24 ชม.</text><text x="412" y="474">unsend</text><text x="490" y="525">ลบเนื้อหา + ไฟล์ + reaction</text></g>
+    <g font-size="12.5" fill="#334155"><text x="236" y="410">อีกฝ่ายเปิดอ่าน</text><text x="176" y="492" text-anchor="end">unsend ≤ 24 ชม.</text><text x="412" y="474">unsend ≤ 24 ชม.</text><text x="490" y="516">ลบเนื้อหา + ไฟล์ + reaction</text><text x="490" y="534">+ เลิกปักหมุด (ถ้าปักอยู่)</text></g>
 
     <text x="640" y="336" font-size="18" font-weight="700">โน้ต (notes)</text>
     <circle cx="660" cy="420" r="11" fill="#0f172a"/>
@@ -720,15 +730,15 @@
     <defs><marker id="fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b9bd5"/></marker></defs>
     <g font-size="13">
       <g><rect x="0" y="230" width="170" height="110" rx="12" fill="#fff" stroke="#2563eb" stroke-width="2"/><text x="85" y="262" text-anchor="middle" font-weight="700" font-size="16">เข้าสู่ระบบ / สมัคร</text><text x="85" y="288" text-anchor="middle" fill="#64748b" font-family="Consolas" font-size="11.5">POST /auth/login</text><text x="85" y="306" text-anchor="middle" fill="#64748b" font-family="Consolas" font-size="11.5">POST /auth/register</text><text x="85" y="326" text-anchor="middle" fill="#9d174d" font-size="11.5">(+ หน้าใส่ PIN ถ้าตั้งไว้)</text></g>
-      <g><rect x="250" y="20" width="250" height="150" rx="12" fill="#fff" stroke="#2563eb" stroke-width="2"/><text x="375" y="50" text-anchor="middle" font-weight="700" font-size="16">แท็บแชท (รายการห้อง)</text><text x="375" y="76" text-anchor="middle" fill="#64748b" font-family="Consolas" font-size="11.5">GET /conversations</text><text x="375" y="94" text-anchor="middle" fill="#64748b" font-family="Consolas" font-size="11.5">GET /notes · PUT /notes/me</text><text x="375" y="112" text-anchor="middle" fill="#64748b" font-family="Consolas" font-size="11.5">POST /notes/{id}/replies</text><text x="375" y="136" text-anchor="middle" fill="#334155">แถบโน้ต + สร้างกลุ่ม (POST</text><text x="375" y="154" text-anchor="middle" fill="#334155" font-family="Consolas" font-size="11.5">/conversations/group)</text></g>
+      <g><rect x="250" y="20" width="250" height="150" rx="12" fill="#fff" stroke="#2563eb" stroke-width="2"/><text x="375" y="50" text-anchor="middle" font-weight="700" font-size="16">แท็บแชท (รายการห้อง)</text><text x="375" y="76" text-anchor="middle" fill="#64748b" font-family="Consolas" font-size="11.5">GET /conversations</text><text x="375" y="94" text-anchor="middle" fill="#64748b" font-family="Consolas" font-size="11.5">GET /notes · PUT|DELETE /notes/me</text><text x="375" y="112" text-anchor="middle" fill="#64748b" font-family="Consolas" font-size="11.5">POST /notes/{id}/replies</text><text x="375" y="136" text-anchor="middle" fill="#334155">แถบโน้ต + สร้างกลุ่ม (POST</text><text x="375" y="154" text-anchor="middle" fill="#334155" font-family="Consolas" font-size="11.5">/conversations/group)</text></g>
       <g><rect x="250" y="210" width="250" height="150" rx="12" fill="#fff" stroke="#2563eb" stroke-width="2"/><text x="375" y="240" text-anchor="middle" font-weight="700" font-size="16">แท็บเพื่อน</text><text x="375" y="268" text-anchor="middle" fill="#64748b" font-family="Consolas" font-size="11.5">GET /friends</text><text x="375" y="286" text-anchor="middle" fill="#64748b" font-family="Consolas" font-size="11.5">DELETE /friends/{id}</text><text x="375" y="304" text-anchor="middle" fill="#64748b" font-family="Consolas" font-size="11.5">POST /users/{id}/block</text><text x="375" y="326" text-anchor="middle" fill="#334155">กดเพื่อน → เปิดห้อง 1:1</text><text x="375" y="344" text-anchor="middle" fill="#64748b" font-family="Consolas" font-size="11.5">POST /conversations/direct</text></g>
       <g><rect x="250" y="400" width="250" height="150" rx="12" fill="#fff" stroke="#2563eb" stroke-width="2"/><text x="375" y="430" text-anchor="middle" font-weight="700" font-size="16">แท็บเพิ่มเพื่อน</text><text x="375" y="458" text-anchor="middle" fill="#64748b" font-family="Consolas" font-size="11.5">GET /users/search</text><text x="375" y="476" text-anchor="middle" fill="#64748b" font-family="Consolas" font-size="11.5">POST /friends/requests</text><text x="375" y="494" text-anchor="middle" fill="#64748b" font-family="Consolas" font-size="11.5">GET /friends/requests</text><text x="375" y="512" text-anchor="middle" fill="#64748b" font-family="Consolas" font-size="11.5">…/accept · …/decline</text><text x="375" y="530" text-anchor="middle" fill="#64748b" font-family="Consolas" font-size="11.5">DELETE /friends/requests/{id}</text></g>
       <g><rect x="600" y="120" width="290" height="300" rx="12" fill="#fff" stroke="#db2777" stroke-width="2.5"/><text x="745" y="152" text-anchor="middle" font-weight="700" font-size="17">ห้องแชท</text>
         <g text-anchor="middle" fill="#64748b" font-family="Consolas" font-size="11.5">
-          <text x="745" y="180">GET /conversations/{id}</text><text x="745" y="198">GET …/{id}/messages?beforeId=</text><text x="745" y="216">POST …/{id}/messages</text><text x="745" y="234">POST /files/images · GET /stickers</text><text x="745" y="252">POST …/{id}/read</text><text x="745" y="270">DELETE /messages/{id} (unsend)</text><text x="745" y="288">PUT|DELETE /messages/{id}/reaction</text><text x="745" y="306">GET …/{id}/messages/search?q=</text><text x="745" y="324">PUT|DELETE …/{id}/pin</text></g>
-        <text x="745" y="352" text-anchor="middle" fill="#334155">realtime: MessageReceived, MessageRead,</text><text x="745" y="370" text-anchor="middle" fill="#334155">MessageUnsent, ReactionChanged, UserTyping</text><text x="745" y="400" text-anchor="middle" fill="#9d174d" font-size="12">ชื่อในห้องใช้ชื่อเล่นถ้าตั้งไว้</text></g>
+          <text x="745" y="180">GET /conversations/{id}</text><text x="745" y="198">GET …/{id}/messages?beforeId=</text><text x="745" y="216">POST …/{id}/messages</text><text x="745" y="234">POST /files/images · GET /files/{id}</text><text x="745" y="252">GET /stickers · POST …/{id}/read</text><text x="745" y="270">DELETE /messages/{id} (unsend)</text><text x="745" y="288">PUT|DELETE /messages/{id}/reaction</text><text x="745" y="306">GET …/{id}/messages/search?q=</text><text x="745" y="324">PUT|DELETE …/{id}/pin</text></g>
+        <text x="745" y="350" text-anchor="middle" fill="#334155">realtime: MessageReceived, MessageRead,</text><text x="745" y="367" text-anchor="middle" fill="#334155">MessageUnsent, ReactionChanged,</text><text x="745" y="384" text-anchor="middle" fill="#334155">ConversationChanged, UserTyping</text><text x="745" y="406" text-anchor="middle" fill="#9d174d" font-size="12">ชื่อในห้องใช้ชื่อเล่นถ้าตั้งไว้</text></g>
       <g><rect x="960" y="20" width="208" height="140" rx="12" fill="#fff" stroke="#2563eb" stroke-width="2"/><text x="1064" y="50" text-anchor="middle" font-weight="700" font-size="15">ข้อมูลกลุ่ม</text><g text-anchor="middle" fill="#64748b" font-family="Consolas" font-size="11"><text x="1064" y="74">PUT /conversations/{id}</text><text x="1064" y="90">PUT …/{id}/avatar</text><text x="1064" y="106">POST|DELETE …/members</text><text x="1064" y="122">PUT …/members/{u}/role</text><text x="1064" y="138">POST …/{id}/leave</text></g></g>
-      <g><rect x="960" y="200" width="208" height="140" rx="12" fill="#fff" stroke="#2563eb" stroke-width="2"/><text x="1064" y="230" text-anchor="middle" font-weight="700" font-size="15">การ์ดโปรไฟล์ผู้อื่น</text><g text-anchor="middle" fill="#64748b" font-family="Consolas" font-size="11"><text x="1064" y="254">PUT /users/{id}/nickname</text><text x="1064" y="270">DELETE /users/{id}/nickname</text><text x="1064" y="286">POST /friends/requests</text><text x="1064" y="302">POST|DELETE /users/{id}/block</text></g><text x="1064" y="326" text-anchor="middle" fill="#334155" font-size="12">กดรูป/ชื่อ ได้จากทุกหน้า</text></g>
+      <g><rect x="960" y="196" width="208" height="158" rx="12" fill="#fff" stroke="#2563eb" stroke-width="2"/><text x="1064" y="224" text-anchor="middle" font-weight="700" font-size="15">การ์ดโปรไฟล์ผู้อื่น</text><g text-anchor="middle" fill="#64748b" font-family="Consolas" font-size="11"><text x="1064" y="246">POST /conversations/direct</text><text x="1064" y="262" font-size="10.5">PUT|DELETE /users/{id}/nickname</text><text x="1064" y="278">POST /friends/requests</text><text x="1064" y="294">DELETE /friends/{id}</text><text x="1064" y="310">POST|DELETE /users/{id}/block</text></g><text x="1064" y="338" text-anchor="middle" fill="#334155" font-size="12">กดรูป/ชื่อ ได้จากทุกหน้า</text></g>
       <g><rect x="960" y="380" width="208" height="150" rx="12" fill="#fff" stroke="#2563eb" stroke-width="2"/><text x="1064" y="410" text-anchor="middle" font-weight="700" font-size="15">โปรไฟล์ฉัน / ตั้งค่า</text><g text-anchor="middle" fill="#64748b" font-family="Consolas" font-size="11"><text x="1064" y="434">GET|PUT /users/me</text><text x="1064" y="450">PUT /users/me/avatar</text><text x="1064" y="466">POST /auth/logout</text></g><text x="1064" y="490" text-anchor="middle" fill="#9d174d" font-size="12">ตั้ง PIN, ธีม, ภาษา,</text><text x="1064" y="508" text-anchor="middle" fill="#9d174d" font-size="12">การแจ้งเตือน (ในเครื่อง)</text></g>
     </g>
     <g stroke="#5b9bd5" stroke-width="2.2" fill="none" marker-end="url(#fa)">
@@ -810,7 +820,7 @@
       <tr><td><span class="m PUT">PUT</span></td><td class="mono">/{id}/avatar</td><td>เปลี่ยนรูปกลุ่ม</td></tr>
       <tr><td><span class="m POST">POST</span></td><td class="mono">/{id}/members</td><td>เพิ่มสมาชิก (ต้องเป็นเพื่อน)</td></tr>
       <tr><td><span class="m DELETE">DELETE</span></td><td class="mono">/{id}/members/{userId}</td><td>ลบสมาชิก</td></tr>
-      <tr><td><span class="m PUT">PUT</span></td><td class="mono">/{id}/members/{userId}/role</td><td>ตั้ง Admin / Member (Owner)</td></tr>
+      <tr><td><span class="m PUT">PUT</span></td><td class="mono">/{id}/members/{userId}/role</td><td>ตั้ง Admin / Member หรือโอนสิทธิ์ Owner (เฉพาะ Owner)</td></tr>
       <tr><td><span class="m POST">POST</span></td><td class="mono">/{id}/leave</td><td>ออกจากกลุ่ม</td></tr>
     </table>
     <div>
@@ -828,7 +838,7 @@
         <tr><td class="mono">UserTyping</td><td>กำลังพิมพ์ (client → hub → ห้อง)</td></tr>
         <tr><td class="mono">NotesChanged</td><td>เพื่อนลง/ลบโน้ต</td></tr>
       </table>
-      <p style="font-size:13.5px;color:#64748b;margin:8px 0 0">Hub: <code>/hubs/chat?access_token=&lt;JWT&gt;</code> · error ทุกตัวเป็น ProblemDetails: 400 / 401 / 403 / 404 / 409 / 413</p>
+      <p style="font-size:13.5px;color:#64748b;margin:8px 0 0">Hub: <code>/hubs/chat?access_token=&lt;JWT&gt;</code> · error ทุกตัวเป็น ProblemDetails: 400 / 401 / 403 / 404 / 409 / 413 / 429</p>
     </div>
   </div>
   <div class="pg">18</div>
@@ -844,7 +854,7 @@
         <li>ส่งข้อความ 1:1 ได้เฉพาะเพื่อนที่ Accepted และไม่มีการบล็อก</li>
         <li>1 คู่ผู้ใช้ = 1 friendship และ 1 ห้อง 1:1 (direct_key UNIQUE)</li>
         <li>ลบเพื่อน → ประวัติอยู่ แต่ห้องเป็น read-only</li>
-        <li>กลุ่ม ≥ 2 คน, มี Owner เสมอ, เพิ่มได้เฉพาะเพื่อน</li>
+        <li>สร้างกลุ่ม ≥ 2 คน, Owner ออก → โอนสิทธิ์อัตโนมัติ, เพิ่มได้เฉพาะเพื่อน</li>
         <li>Unsend เฉพาะของตัวเอง ≤ 24 ชม. → ลบไฟล์ + reaction + ปักหมุด</li>
         <li>ข้อความ 1–2000 ตัว, caption ≤ 500, โน้ต ≤ 60, ชื่อเล่น ≤ 50</li>
         <li>Reaction 1 คน 1 อันต่อข้อความ, ปักหมุดห้องละ 1</li>
@@ -872,19 +882,19 @@
   <div class="grid3" style="margin-top:16px">
     <div class="card" style="text-align:center"><div style="font-size:56px;font-weight:800;color:#2563eb">192</div><h3>Unit tests (Domain)</h3><p style="font-size:15px;margin:0">xUnit + NSubstitute<br>ทดสอบ business rule ทุกข้อด้วย repository ในหน่วยความจำ</p></div>
     <div class="card" style="text-align:center"><div style="font-size:56px;font-weight:800;color:#db2777">39</div><h3>Integration tests (API)</h3><p style="font-size:15px;margin:0">WebApplicationFactory + Testcontainers<br>PostgreSQL จริง ผ่าน REST และ SignalR</p></div>
-    <div class="card" style="text-align:center"><div style="font-size:56px;font-weight:800;color:#16a34a">55</div><h3>Requests ใน .http</h3><p style="font-size:15px;margin:0"><code>src/Messenger.Api/Messenger.Api.http</code><br>เรียก Domain Layer ครบทุก endpoint ตามลำดับ</p></div>
+    <div class="card" style="text-align:center"><div style="font-size:56px;font-weight:800;color:#16a34a">55</div><h3>Requests ใน .http</h3><p style="font-size:15px;margin:0"><code>src/Messenger.Api/Messenger.Api.http</code><br>เรียก Domain Layer 44 จาก 46 endpoint ตามลำดับ flow หลัก</p></div>
   </div>
   <div class="card soft" style="margin-top:20px">
     <h3>ลำดับการสาธิต</h3>
     <ol style="margin:0;font-size:16px;columns:2;column-gap:40px">
-      <li><code>docker compose up</code> → db, api, web</li>
+      <li><code>docker compose up</code> → db, api, web, pgadmin</li>
       <li>สมัคร 2 บัญชี → ส่งคำขอ → ยอมรับ (Friend list)</li>
       <li>แชท 1:1 realtime สองหน้าต่าง: ข้อความ, รูป, Sticker</li>
       <li>Reply, Reaction, ค้นหา, ปักหมุด, Unsend</li>
       <li>สร้างกลุ่ม, ตั้ง Admin, ลบสมาชิก</li>
       <li>โน้ต + ตอบกลับโน้ต, ชื่อเล่น, ดูโปรไฟล์</li>
       <li>บล็อก → ส่งไม่ได้ (403)</li>
-      <li>เรียก API ตรงด้วยไฟล์ <code>.http</code> / Swagger</li>
+      <li>เรียก API ตรงด้วยไฟล์ <code>.http</code> (Swagger เปิดเฉพาะโหมด Development ไม่เปิดใน Docker)</li>
     </ol>
   </div>
   <div class="pg">20</div>
@@ -920,26 +930,44 @@
 </section>
 
 <script>
-// Draws ERD relationship lines (crow's foot on the "many" side) between table boxes.
+// Draws ERD relationship lines (bar on the "one" side, crow's foot on the "many" side) between table boxes.
+// Link: [one, many, label, sideOne, sideMany, offOne, offMany]; an offset may be a number (px from the
+// side's centre) or a column name (anchors the line on that row). {self, from, to, label} draws a self-FK loop.
 function drawLinks(rootId, links) {
   const root = document.getElementById(rootId); const svg = root.querySelector('svg.links');
   const R = root.getBoundingClientRect(); const NS = 'http://www.w3.org/2000/svg';
-  const box = (id) => { const r = document.getElementById(id).getBoundingClientRect(); return { l: r.left - R.left, r: r.right - R.left, t: r.top - R.top, b: r.bottom - R.top, cx: (r.left + r.right) / 2 - R.left, cy: (r.top + r.bottom) / 2 - R.top }; };
+  const rect = (el) => { const r = el.getBoundingClientRect(); return { l: r.left - R.left, r: r.right - R.left, t: r.top - R.top, b: r.bottom - R.top, cx: (r.left + r.right) / 2 - R.left, cy: (r.top + r.bottom) / 2 - R.top }; };
+  const row = (id, name) => [...document.getElementById(id).querySelectorAll('.r')].find(r => r.firstElementChild.textContent.trim().split(/\s+/)[0] === name);
   const add = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); svg.appendChild(e); return e; };
-  for (const [one, many, label, sideOne, sideMany, offOne = 0, offMany = 0] of links) {
-    const a = box(one), b = box(many);
-    const pt = (bx, side, off) => side === 'l' ? [bx.l, bx.cy + off, -1, 0] : side === 'r' ? [bx.r, bx.cy + off, 1, 0] : side === 't' ? [bx.cx + off, bx.t, 0, -1] : [bx.cx + off, bx.b, 0, 1];
-    const [x1, y1, dx1, dy1] = pt(a, sideOne, offOne), [x2, y2, dx2, dy2] = pt(b, sideMany, offMany);
-    const c = 60;
-    add('path', { d: `M${x1} ${y1} C${x1 + dx1 * c} ${y1 + dy1 * c} ${x2 + dx2 * c} ${y2 + dy2 * c} ${x2} ${y2}`, fill: 'none', stroke: '#64748b', 'stroke-width': 1.5 });
-    // "one" bar
-    add('path', { d: dx1 ? `M${x1 + dx1 * 8} ${y1 - 6} V${y1 + 6}` : `M${x1 - 6} ${y1 + dy1 * 8} H${x1 + 6}`, stroke: '#334155', 'stroke-width': 1.6 });
-    // crow's foot
-    const fx = x2 + dx2 * 12, fy = y2 + dy2 * 12;
-    if (dx2) add('path', { d: `M${fx} ${fy} L${x2} ${y2 - 7} M${fx} ${fy} L${x2} ${y2} M${fx} ${fy} L${x2} ${y2 + 7}`, stroke: '#334155', 'stroke-width': 1.6, fill: 'none' });
-    else add('path', { d: `M${fx} ${fy} L${x2 - 7} ${y2} M${fx} ${fy} L${x2} ${y2} M${fx} ${fy} L${x2 + 7} ${y2}`, stroke: '#334155', 'stroke-width': 1.6, fill: 'none' });
-    if (label) { const mx = (x1 + x2) / 2, my = (y1 + y2) / 2; const t = add('text', { x: mx, y: my - 4, 'font-size': 11, fill: '#475569', 'text-anchor': 'middle', 'font-family': 'Consolas' }); t.textContent = label; }
+  const label = (text, x, y) => {
+    const t = add('text', { x, y: y + 4, 'font-size': 11, fill: '#475569', 'text-anchor': 'middle', 'font-family': 'Consolas' }); t.textContent = text;
+    const b = t.getBBox(); const bg = document.createElementNS(NS, 'rect');
+    for (const [k, v] of Object.entries({ x: b.x - 3, y: b.y - 1, width: b.width + 6, height: b.height + 2, rx: 3, fill: '#fff' })) bg.setAttribute(k, v);
+    svg.insertBefore(bg, t);
+  };
+  const bar = (x, y, dx, dy) => add('path', { d: dx ? `M${x + dx * 8} ${y - 6} V${y + 6}` : `M${x - 6} ${y + dy * 8} H${x + 6}`, stroke: '#334155', 'stroke-width': 1.6 });
+  const foot = (x, y, dx, dy) => { const fx = x + dx * 12, fy = y + dy * 12;
+    add('path', { d: dx ? `M${fx} ${fy} L${x} ${y - 7} M${fx} ${fy} L${x} ${y} M${fx} ${fy} L${x} ${y + 7}` : `M${fx} ${fy} L${x - 7} ${y} M${fx} ${fy} L${x} ${y} M${fx} ${fy} L${x + 7} ${y}`, stroke: '#334155', 'stroke-width': 1.6, fill: 'none' }); };
+  const lines = [], labels = [];
+  for (const link of links) {
+    if (!Array.isArray(link)) { // self-referencing FK: loop on the right edge, from the FK row back to the key row
+      const b = rect(document.getElementById(link.self)); const yMany = rect(row(link.self, link.from)).cy, yOne = rect(row(link.self, link.to)).cy; const x = b.r, w = 34;
+      lines.push(() => { add('path', { d: `M${x} ${yMany} C${x + w} ${yMany} ${x + w} ${yOne} ${x} ${yOne}`, fill: 'none', stroke: '#64748b', 'stroke-width': 1.5 }); bar(x, yOne, 1, 0); foot(x, yMany, 1, 0); });
+      labels.push(() => label(link.label, x + w * 0.75 + (link.lx || 0), (yOne + yMany) / 2 + (link.ly || 0)));
+      continue;
+    }
+    const [one, many, text, sideOne, sideMany, offOne = 0, offMany = 0, lx = 0, ly = 0] = link;
+    const pt = (id, side, off) => { const bx = rect(document.getElementById(id));
+      if (typeof off === 'string') { const rr = rect(row(id, off)); return side === 'l' ? [bx.l, rr.cy, -1, 0] : [bx.r, rr.cy, 1, 0]; }
+      return side === 'l' ? [bx.l, bx.cy + off, -1, 0] : side === 'r' ? [bx.r, bx.cy + off, 1, 0] : side === 't' ? [bx.cx + off, bx.t, 0, -1] : [bx.cx + off, bx.b, 0, 1]; };
+    const [x1, y1, dx1, dy1] = pt(one, sideOne, offOne), [x2, y2, dx2, dy2] = pt(many, sideMany, offMany);
+    const c = Math.max(14, Math.min(60, Math.hypot(x2 - x1, y2 - y1) / 2.5));
+    const p1 = [x1 + dx1 * c, y1 + dy1 * c], p2 = [x2 + dx2 * c, y2 + dy2 * c];
+    lines.push(() => { add('path', { d: `M${x1} ${y1} C${p1[0]} ${p1[1]} ${p2[0]} ${p2[1]} ${x2} ${y2}`, fill: 'none', stroke: '#64748b', 'stroke-width': 1.5 }); bar(x1, y1, dx1, dy1); foot(x2, y2, dx2, dy2); });
+    // label sits on the curve itself (Bezier midpoint), on a white chip so the line never strikes through it
+    if (text) labels.push(() => label(text, (x1 + 3 * p1[0] + 3 * p2[0] + x2) / 8 + lx, (y1 + 3 * p1[1] + 3 * p2[1] + y2) / 8 + ly));
   }
+  lines.forEach(f => f()); labels.forEach(f => f());
 }
 drawLinks('erd1', [
   ['users', 'friendships', 'requester / addressee', 'l', 'r', -30, -10],
@@ -947,18 +975,24 @@ drawLinks('erd1', [
   ['users', 'user_nicknames', 'owner / target', 'l', 'r', 60, 0],
   ['users', 'refresh_tokens', 'user_id', 'r', 'l', -40, 0],
   ['users', 'notes', 'user_id', 'r', 'l', 40, 0],
-  ['users', 'attachments', 'uploader_id', 'b', 't', 0, 0],
+  ['users', 'attachments', 'uploader_id', 'b', 't', -50, -50, -10, 0],
+  ['attachments', 'users', 'avatar_attachment_id', 't', 'b', 50, 50, 20, 0],
 ]);
 drawLinks('erd2', [
   ['conversations', 'conversation_members', 'conversation_id', 'b', 't', 0, 0],
-  ['conversations', 'messages', 'conversation_id', 'r', 'l', -60, -60],
+  ['conversations', 'messages', 'conversation_id', 'r', 'l', 'id', 'conversation_id'],
+  ['messages', 'conversations', 'pinned_message_id', 'l', 'r', 'unsent_at', 'pinned_message_id'],
   ['messages', 'message_reactions', 'message_id', 'b', 't', 0, 0],
   ['sticker_packs', 'stickers', 'pack_id', 't', 'b', 0, 0],
-  ['stickers', 'messages', 'sticker_id', 'l', 'r', 0, 20],
-  ['users2', 'message_reactions', 'user_id', 'l', 'r', 0, 0],
-  ['users2', 'conversation_members', 'user_id', 'b', 'b', 0, 0],
-  ['users2', 'messages', 'sender_id', 't', 'r', -40, 60],
-  ['attachments2', 'messages', 'attachment_id', 't', 'l', 0, 60],
+  ['stickers', 'messages', 'sticker_id', 'l', 'r', 0, 'sticker_id', 22, -14],
+  ['users2', 'message_reactions', 'user_id', 'l', 'r', 0, 'user_id'],
+  ['users2', 'conversation_members', 'user_id', 'b', 'b', 0, 60],
+  ['users2', 'messages', 'sender_id', 't', 'b', -40, 90],
+  ['attachments2', 'messages', '', 'r', 'l', 0, 'attachment_id'],
+  ['attachments2', 'conversations', '', 'l', 'r', 0, 'avatar_attachment_id'],
+  ['users3', 'conversations', '', 'r', 'l', -12, 'created_by_id'],
+  ['users3', 'conversations', '', 'r', 'l', 12, 'pinned_by_id'],
+  { self: 'messages', from: 'reply_to_message_id', to: 'id', label: 'reply_to' },
 ]);
 </script>
 </body>
