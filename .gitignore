@@ -39,6 +39,7 @@ coverage/
 # Claude Code local settings
 .claude/settings.local.json
 .claude/agents/
+CLAUDE.md
 
 # OS
 Thumbs.db
